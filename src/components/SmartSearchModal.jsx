@@ -15,7 +15,8 @@ import {
 import { useTheme } from '../hooks/useTheme'
 import { getLocalProducts } from '../utils/productsStore'
 
-const RECENT_SEARCHES_KEY = 'zhobies_recent_searches_v1'
+const RECENT_SEARCHES_KEY = 'binafzal_recent_searches_v1'
+const LEGACY_RECENT_SEARCHES_KEY = 'zhobies_recent_searches_v1'
 
 const quickSuggestions = [
   'Formal Suit',
@@ -36,7 +37,7 @@ export default function SmartSearchModal({ isOpen, onClose, onSelectProduct }) {
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [recentSearches, setRecentSearches] = useState(() => {
     try {
-      const saved = localStorage.getItem(RECENT_SEARCHES_KEY)
+      const saved = localStorage.getItem(RECENT_SEARCHES_KEY) || localStorage.getItem(LEGACY_RECENT_SEARCHES_KEY)
       return saved ? JSON.parse(saved) : ['Executive Navy Suit', 'Kurta', 'Fleece']
     } catch {
       return ['Executive Navy Suit', 'Kurta', 'Fleece']

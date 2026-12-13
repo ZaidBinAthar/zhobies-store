@@ -50,11 +50,12 @@ export const DEFAULT_PRODUCTS = [
   },
 ]
 
-const STORAGE_KEY = 'zohaibies_store_products_cache'
+const STORAGE_KEY = 'binafzal_store_products_cache'
+const LEGACY_STORAGE_KEY = 'zohaibies_store_products_cache'
 
 export function getLocalProducts() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
       if (Array.isArray(parsed) && parsed.length > 0) return parsed

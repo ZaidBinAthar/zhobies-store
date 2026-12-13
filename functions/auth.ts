@@ -427,8 +427,131 @@ export default async function authHandler(req: Request): Promise<Response> {
       });
     }
 
+    // ─────────────────────────────────────────────────────────────
+    // LIST USERS (Admin controller)
+    // ─────────────────────────────────────────────────────────────
+    if (action === "list-users") {
+      const rows = await sql`
+        SELECT id, username, email, role, full_name, is_verified, created_at, updated_at
+        FROM users
+        ORDER BY created_at DESC
+      `;
+      return json(200, { success: true, users: rows });
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // CREATE USER (Admin controller - e.g. ahmad / ahmad123)
+    // ─────────────────────────────────────────────────────────────
+    if (action === "create-user") {
+      if (!username || !password) {
+        return json(400, { error: "Username and password are required." });
+      }
+
+      const cleanUsername = String(username).trim().toLowerCase();
+      const cleanPassword = String(password).trim();
+      const cleanRole = role === "owner" || role === "user" ? role : "admin";
+      const cleanFullName = fullName ? String(fullName).trim() : cleanUsername;
+      const cleanEmail = email
+        ? String(email).trim().toLowerCase()
+        : `${cleanUsername}@binafzalwears.com`;
+
+      if (cleanUsername.length < 3) {
+        return json(400, { error: "Username must be at least 3 characters." });
+      }
+      if (cleanPassword.length < 4) {
+        return json(400, { error: "Password must be at least 4 characters." });
+      }
+
+      // Check if username or email exists
+      const existing = await sql`
+        SELECT id, username, email FROM users
+        WHERE LOWER(username) = ${cleanUsername} OR LOWER(email) = ${cleanEmail}
+        LIMIT 1
+      `;
+
+      if (existing && existing.length > 0) {
+        return json(409, {
+          error: `User with username "${cleanUsername}" or email "${cleanEmail}" already exists.`,
+        });
+      }
+
+      const passwordHash = hashString(cleanPassword);
+      const inserted = await sql`
+        INSERT INTO users (username, email, password_hash, role, full_name, is_verified, created_at, updated_at)
+        VALUES (${cleanUsername}, ${cleanEmail}, ${passwordHash}, ${cleanRole}, ${cleanFullName}, TRUE, NOW(), NOW())
+        RETURNING id, username, email, role, full_name, is_verified, created_at
+      `;
+
+      return json(201, {
+        success: true,
+        message: `User ${cleanUsername} created successfully.`,
+        user: inserted[0],
+      });
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // UPDATE USER (Admin controller)
+    // ─────────────────────────────────────────────────────────────
+    if (action === "update-user") {
+      const targetId = Number(body.id);
+      if (!targetId) {
+        return json(400, { error: "Valid User ID is required." });
+      }
+
+      const targetRole = role === "owner" || role === "user" ? role : "admin";
+      const targetFullName = fullName ? String(fullName).trim() : null;
+
+      if (password && String(password).trim().length > 0) {
+        const passwordHash = hashString(String(password).trim());
+        await sql`
+          UPDATE users
+          SET role = COALESCE(${targetRole}, role),
+              full_name = COALESCE(${targetFullName}, full_name),
+              password_hash = ${passwordHash},
+              updated_at = NOW()
+          WHERE id = ${targetId}
+        `;
+      } else {
+        await sql`
+          UPDATE users
+          SET role = COALESCE(${targetRole}, role),
+              full_name = COALESCE(${targetFullName}, full_name),
+              updated_at = NOW()
+          WHERE id = ${targetId}
+        `;
+      }
+
+      const updated = await sql`
+        SELECT id, username, email, role, full_name, is_verified, created_at, updated_at
+        FROM users WHERE id = ${targetId} LIMIT 1
+      `;
+
+      return json(200, {
+        success: true,
+        message: "User updated successfully.",
+        user: updated[0],
+      });
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // DELETE USER (Admin controller)
+    // ─────────────────────────────────────────────────────────────
+    if (action === "delete-user") {
+      const targetId = Number(body.id);
+      if (!targetId) {
+        return json(400, { error: "Valid User ID is required to delete." });
+      }
+
+      await sql`DELETE FROM users WHERE id = ${targetId}`;
+
+      return json(200, {
+        success: true,
+        message: "User deleted successfully.",
+      });
+    }
+
     return json(400, {
-      error: "Invalid action. Supported actions: 'send-otp', 'verify-otp', 'signup', 'login'.",
+      error: "Invalid action. Supported actions: 'send-otp', 'verify-otp', 'signup', 'login', 'list-users', 'create-user', 'update-user', 'delete-user'.",
     });
   } catch (err) {
     console.error("Auth handler error:", err);

@@ -488,7 +488,7 @@ export default function Contact() {
                 </span>
               </div>
               <h3 className={`font-serif text-xl font-bold mb-3 ${isDark ? 'text-white' : 'text-neutral-900'}`}>
-                The Zhobie's Bespoke Promise
+                The BinAfzal Bespoke Promise
               </h3>
               <p className={`text-xs leading-relaxed mb-4 ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}>
                 From master pattern drafting to hand-canvassed construction and final hand-pressed finish, our garments embody three decades of Pakistani sartorial expertise.
@@ -534,7 +534,7 @@ export default function Contact() {
                 Planning an upcoming wedding, gala, or need an urgent rush order? Reach our lead tailor directly.
               </p>
               <a
-                href={`https://wa.me/${WHATSAPP_PRIMARY}?text=${encodeURIComponent('Hello Zhobie’s Store, I would like to schedule a bespoke consultation.')}`}
+                href={`https://wa.me/${WHATSAPP_PRIMARY}?text=${encodeURIComponent('Hello BinAfzal Wears, I would like to schedule a bespoke consultation.')}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full py-3 bg-[#b8860b]/15 hover:bg-[#b8860b]/25 border border-[#b8860b]/40 text-[#d4a017] font-semibold text-xs tracking-wider uppercase transition-all flex items-center justify-center gap-2"

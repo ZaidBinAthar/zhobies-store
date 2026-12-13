@@ -1,6 +1,7 @@
 import { getLocalProducts, saveLocalProducts } from './productsStore'
 
-const REVIEWS_STORAGE_KEY = 'zhobies_product_reviews_v1'
+const REVIEWS_STORAGE_KEY = 'binafzal_product_reviews_v1'
+const LEGACY_REVIEWS_STORAGE_KEY = 'zhobies_product_reviews_v1'
 
 const DEFAULT_REVIEWS = {
   // Product 4: Executive Navy Suit
@@ -102,7 +103,7 @@ const DEFAULT_REVIEWS = {
 
 function getAllStoredReviews() {
   try {
-    const raw = localStorage.getItem(REVIEWS_STORAGE_KEY)
+    const raw = localStorage.getItem(REVIEWS_STORAGE_KEY) || localStorage.getItem(LEGACY_REVIEWS_STORAGE_KEY)
     if (raw) {
       return JSON.parse(raw)
     }

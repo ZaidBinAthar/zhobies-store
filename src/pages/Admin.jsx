@@ -7,7 +7,8 @@ import {
   RefreshCw, Loader2, Inbox, Lock, LogOut,
   ShoppingBag, Package, CheckCircle, Clock,
   Shirt, ArrowLeft, Star, MapPin, Plus, Edit3, Trash2, X, Check, Image as ImageIcon, Upload,
-  Settings, Building, Save, Sun, Moon
+  Settings, Building, Save, Sun, Moon,
+  Users, KeyRound, ShieldAlert, CheckCircle2
 } from 'lucide-react'
 import {
   fetchProducts,
@@ -17,21 +18,15 @@ import {
   deleteProduct
 } from '../utils/productsStore'
 import { fetchCompany, getLocalCompany, updateCompany, DEFAULT_COMPANY_ID } from '../utils/companyStore'
-
-const USERS = {
-  admin: {
-    username: 'zaid',
-    password: 'zaidipro',
-    role: 'admin', // full access
-    displayName: 'Admin'
-  },
-  owner: {
-    username: 'owner',
-    password: 'owner321?',
-    role: 'owner', // cannot access or change settings
-    displayName: 'Store Owner'
-  }
-}
+import {
+  fetchAdminUsers,
+  createAdminUser,
+  updateAdminUser,
+  deleteAdminUser,
+  verifyAdminLogin,
+  getLocalAdminUsers
+} from '../utils/adminUsersStore'
+import UserModal from '../components/UserModal'
 
 const statusConfig = {
   new: {
@@ -70,41 +65,37 @@ function LoginGate({ onLogin }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [shaking, setShaking] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    const cleanUser = username.trim().toLowerCase()
+    setError('')
+    setSubmitting(true)
 
-    // 1. Check Owner
-    if (cleanUser === USERS.owner.username && password === USERS.owner.password) {
-      sessionStorage.setItem('admin_auth', 'true')
-      sessionStorage.setItem('admin_user', 'owner')
-      sessionStorage.setItem('admin_role', 'owner')
-      onLogin('owner')
-      return
+    try {
+      const res = await verifyAdminLogin(username, password)
+      if (res.success && res.user) {
+        sessionStorage.setItem('admin_auth', 'true')
+        sessionStorage.setItem('admin_user', res.user.username)
+        sessionStorage.setItem('admin_role', res.user.role)
+        onLogin(res.user.username, res.user.role)
+        return
+      }
+      setError(res.error || 'Invalid username or password')
+    } catch (err) {
+      setError(err.message || 'Login verification failed')
+    } finally {
+      setSubmitting(false)
     }
 
-    // 2. Check Admin (or legacy password support)
-    if (
-      (cleanUser === USERS.admin.username && password === USERS.admin.password) ||
-      (!cleanUser && password === 'Zaidipro')
-    ) {
-      sessionStorage.setItem('admin_auth', 'true')
-      sessionStorage.setItem('admin_user', 'admin')
-      sessionStorage.setItem('admin_role', 'admin')
-      onLogin('admin')
-      return
-    }
-
-    setError('Invalid username or password')
     setPassword('')
     setShaking(true)
     setTimeout(() => setShaking(false), 500)
   }
 
   const logoUrl = company?.logoUrl
-  const companyName = company?.name || 'Zhobies Wear'
-  const logoLetter = companyName.charAt(0).toUpperCase() || 'Z'
+  const companyName = company?.name || 'BinAfzal Wears'
+  const logoLetter = companyName.charAt(0).toUpperCase() || 'B'
 
   return (
     <div className={`min-h-screen flex items-center justify-center px-6 relative transition-colors duration-300 ${isDark ? 'bg-[#0d0b09] text-neutral-200' : 'bg-[#faf8f5] text-neutral-800'}`}>
@@ -146,7 +137,10 @@ function LoginGate({ onLogin }) {
           <div className={`flex flex-col items-center gap-1 mt-4 text-[11px] ${isDark ? 'text-neutral-500' : 'text-neutral-600'}`}>
             <div className="flex items-center gap-1.5">
               <Lock size={11} />
-              <span>Admin: <strong className="text-[#d4a017]">admin</strong> / <strong className="text-[#d4a017]">imadmin</strong></span>
+              <span>Admin: <strong className="text-[#d4a017]">ahmad</strong> / <strong className="text-[#d4a017]">ahmad123</strong></span>
+            </div>
+            <div>
+              <span>Master: <strong className="text-[#d4a017]">admin</strong> / <strong className="text-[#d4a017]">imadmin</strong></span>
             </div>
             <div>
               <span>Owner: <strong className="text-[#d4a017]">owner</strong> / <strong className="text-[#d4a017]">owner321?</strong></span>
@@ -651,10 +645,75 @@ export default function Admin() {
   const [currentUser, setCurrentUser] = useState(
     () => sessionStorage.getItem('admin_user') || 'admin'
   )
-  const [activeTab, setActiveTab] = useState('products') // 'products', 'orders', or 'settings'
+  const [currentUserRole, setCurrentUserRole] = useState(
+    () => sessionStorage.getItem('admin_role') || 'admin'
+  )
+  const [activeTab, setActiveTab] = useState('products') // 'products', 'orders', 'settings', or 'users'
 
-  const isOwner = currentUser === 'owner'
-  const canAccessSettings = !isOwner // Owner cannot change settings or access settings nav
+  const isOwner = currentUser === 'owner' || currentUserRole === 'owner'
+  const canAccessSettings = currentUserRole === 'admin' || (!isOwner && currentUser === 'admin')
+
+  // Users Controller State
+  const [usersList, setUsersList] = useState(() => getLocalAdminUsers())
+  const [usersLoading, setUsersLoading] = useState(false)
+  const [userSearchTerm, setUserSearchTerm] = useState('')
+  const [userRoleFilter, setUserRoleFilter] = useState('All')
+  const [isUserModalOpen, setIsUserModalOpen] = useState(false)
+  const [selectedUser, setSelectedUser] = useState(null)
+  const [userSuccessMsg, setUserSuccessMsg] = useState('')
+  const [userErrorMsg, setUserErrorMsg] = useState('')
+
+  // Load Users
+  const reloadUsers = async () => {
+    setUsersLoading(true)
+    setUserErrorMsg('')
+    try {
+      const users = await fetchAdminUsers()
+      if (users && users.length > 0) {
+        setUsersList(users)
+      } else {
+        setUsersList(getLocalAdminUsers())
+      }
+    } catch (err) {
+      console.warn('Failed to load users from DB, using local cache:', err)
+      setUsersList(getLocalAdminUsers())
+    } finally {
+      setUsersLoading(false)
+    }
+  }
+
+  const handleSaveUser = async (userData) => {
+    try {
+      if (userData.id) {
+        await updateAdminUser(userData.id, userData)
+        setUserSuccessMsg(`User "${userData.username}" updated successfully.`)
+      } else {
+        await createAdminUser(userData)
+        setUserSuccessMsg(`User "${userData.username}" created successfully.`)
+      }
+      setTimeout(() => setUserSuccessMsg(''), 4000)
+      await reloadUsers()
+    } catch (err) {
+      throw err
+    }
+  }
+
+  const handleDeleteUser = async (user) => {
+    if (user.username === currentUser) {
+      alert('You cannot delete your own active account.')
+      return
+    }
+    if (window.confirm(`Are you sure you want to delete user "${user.username}"?`)) {
+      try {
+        await deleteAdminUser(user.id, user.username)
+        setUserSuccessMsg(`User "${user.username}" deleted successfully.`)
+        setTimeout(() => setUserSuccessMsg(''), 4000)
+        await reloadUsers()
+      } catch (err) {
+        alert(err.message || 'Failed to delete user.')
+      }
+    }
+  }
 
   // Company Settings State
   const [selectedCompanyId, setSelectedCompanyId] = useState(DEFAULT_COMPANY_ID)
@@ -771,7 +830,8 @@ export default function Admin() {
       reloadProducts()
       if (canAccessSettings) {
         loadCompanyData(selectedCompanyId)
-      } else if (activeTab === 'settings') {
+        reloadUsers()
+      } else if (activeTab === 'settings' || activeTab === 'users') {
         setActiveTab('products')
       }
     }
@@ -783,6 +843,7 @@ export default function Admin() {
     sessionStorage.removeItem('admin_role')
     setAuthenticated(false)
     setCurrentUser('admin')
+    setCurrentUserRole('admin')
     setActiveTab('products')
   }
 
@@ -841,9 +902,10 @@ export default function Admin() {
   if (!authenticated) {
     return (
       <LoginGate
-        onLogin={(user) => {
+        onLogin={(user, role) => {
           setAuthenticated(true)
           setCurrentUser(user || 'admin')
+          setCurrentUserRole(role || 'admin')
         }}
       />
     )
@@ -853,6 +915,17 @@ export default function Admin() {
   const displayProducts = productCategoryFilter === 'All'
     ? productsList
     : productsList.filter(p => p.category?.toLowerCase() === productCategoryFilter.toLowerCase())
+
+  // Filtered users
+  const displayUsers = usersList.filter((u) => {
+    const matchesRole = userRoleFilter === 'All' || u.role?.toLowerCase() === userRoleFilter.toLowerCase()
+    const matchesSearch = !userSearchTerm || (
+      u.username?.toLowerCase().includes(userSearchTerm.toLowerCase()) ||
+      u.email?.toLowerCase().includes(userSearchTerm.toLowerCase()) ||
+      u.full_name?.toLowerCase().includes(userSearchTerm.toLowerCase())
+    )
+    return matchesRole && matchesSearch
+  })
 
   // Derived stats
   const totalOrders = submissions.length
@@ -888,16 +961,16 @@ export default function Admin() {
             ) : (
               <div className={`w-12 h-12 border border-[#b8860b]/50 flex items-center justify-center ${isDark ? 'bg-[#171410]' : 'bg-[#faf8f5]'}`}>
                 <span className="text-[#d4a017] font-serif font-bold text-2xl">
-                  {companySettings?.name ? companySettings.name.charAt(0).toUpperCase() : 'Z'}
+                  {companySettings?.name ? companySettings.name.charAt(0).toUpperCase() : 'B'}
                 </span>
               </div>
             )}
             <div>
               <h1 className={`font-serif text-2xl font-bold tracking-wide ${isDark ? 'text-white' : 'text-neutral-900'}`}>
-                {companySettings?.name || 'Zhobies Wear'} {isOwner ? 'Owner Dashboard' : 'Admin Hub'}
+                {companySettings?.name || 'BinAfzal Wears'} {isOwner ? 'Owner Dashboard' : 'Admin Hub'}
               </h1>
               <p className={`text-xs tracking-wide mt-0.5 ${isDark ? 'text-neutral-500' : 'text-neutral-600'}`}>
-                Logged in as <span className="text-[#d4a017] font-semibold">{currentUser}</span> ({isOwner ? 'Store Owner' : 'Administrator'}) · Company ID #{selectedCompanyId}
+                Logged in as <span className="text-[#d4a017] font-semibold">{currentUser}</span> ({currentUserRole === 'admin' ? 'Administrator' : isOwner ? 'Store Owner' : 'Store Staff'}) · Company ID #{selectedCompanyId}
               </p>
             </div>
           </div>
@@ -922,6 +995,7 @@ export default function Admin() {
               onClick={() => {
                 if (activeTab === 'orders') fetchSubmissions()
                 else if (activeTab === 'products') reloadProducts()
+                else if (activeTab === 'users') reloadUsers()
                 else loadCompanyData(selectedCompanyId)
               }}
               className={`p-2.5 glass border transition-all flex items-center gap-2 text-xs cursor-pointer ${
@@ -1001,6 +1075,22 @@ export default function Admin() {
             >
               <Settings size={15} />
               Website Settings
+            </button>
+          )}
+          {canAccessSettings && (
+            <button
+              onClick={() => {
+                setActiveTab('users')
+                reloadUsers()
+              }}
+              className={`flex items-center gap-2.5 px-6 py-2.5 text-xs uppercase tracking-[0.2em] font-semibold transition-all cursor-pointer ${activeTab === 'users'
+                  ? 'bg-[#b8860b] text-white shadow-lg shadow-[#b8860b]/20'
+                  : `glass border border-[#b8860b]/20 ${isDark ? 'text-neutral-400 hover:text-[#d4a017]' : 'text-neutral-600 hover:text-[#b8860b] bg-white/70 shadow-xs'}`
+                }`}
+              id="tab-users"
+            >
+              <Users size={15} />
+              User Controller ({usersList.length})
             </button>
           )}
         </div>
@@ -1325,7 +1415,7 @@ export default function Admin() {
                             <div className="min-w-0">
                               <div className={`text-[10px] uppercase tracking-wider mb-0.5 ${isDark ? 'text-neutral-500' : 'text-neutral-600'}`}>Email</div>
                               <a
-                                href={`mailto:${sub.email}?subject=Re:%20Your%20Order%20at%20Zohaibies%20Wear`}
+                                href={`mailto:${sub.email}?subject=Re:%20Your%20Order%20at%20BinAfzal%20Wears`}
                                 className="text-sm text-[#d4a017] hover:underline break-all"
                               >
                                 {sub.email}
@@ -1342,7 +1432,7 @@ export default function Admin() {
                               <div>
                                 <div className={`text-[10px] uppercase tracking-wider mb-0.5 ${isDark ? 'text-neutral-500' : 'text-neutral-600'}`}>WhatsApp</div>
                                 <a
-                                  href={`https://wa.me/${sub.phone.replace(/[^0-9]/g, '')}?text=Hi%20${encodeURIComponent(sub.name)}!%20Regarding%20your%20order%20at%20Zohaibies%20Wear...`}
+                                  href={`https://wa.me/${sub.phone.replace(/[^0-9]/g, '')}?text=Hi%20${encodeURIComponent(sub.name)}!%20Regarding%20your%20order%20at%20BinAfzal%20Wears...`}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="text-sm text-green-500 hover:underline"
@@ -1428,7 +1518,7 @@ export default function Admin() {
                           {/* Quick Contact Links */}
                           <div className="ml-auto flex gap-2">
                             <a
-                              href={`mailto:${sub.email}?subject=Your%20Order%20at%20Zohaibies%20Wear`}
+                              href={`mailto:${sub.email}?subject=Your%20Order%20at%20BinAfzal%20Wears`}
                               className={`flex items-center gap-1.5 px-3 py-1.5 text-xs border transition-all cursor-pointer ${
                                 isDark
                                   ? 'border-[#b8860b]/20 text-neutral-400 hover:text-[#d4a017] hover:border-[#b8860b]/40'
@@ -1440,7 +1530,7 @@ export default function Admin() {
                             </a>
                             {sub.phone && (
                               <a
-                                href={`https://wa.me/${sub.phone.replace(/[^0-9]/g, '')}?text=Hi%20${encodeURIComponent(sub.name)}!%20This%20is%20Zohaibies%20Wear%20regarding%20your%20order%20enquiry.`}
+                                href={`https://wa.me/${sub.phone.replace(/[^0-9]/g, '')}?text=Hi%20${encodeURIComponent(sub.name)}!%20This%20is%20BinAfzal%20Wears%20regarding%20your%20order%20enquiry.`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className={`flex items-center gap-1.5 px-3 py-1.5 text-xs border transition-all cursor-pointer ${
@@ -1626,12 +1716,12 @@ export default function Admin() {
                       />
                     ) : (
                       <div className="w-8 h-8 border border-[#b8860b]/60 flex items-center justify-center text-[#d4a017] font-bold text-sm font-serif">
-                        {companySettings?.name ? companySettings.name.charAt(0).toUpperCase() : 'Z'}
+                        {companySettings?.name ? companySettings.name.charAt(0).toUpperCase() : 'B'}
                       </div>
                     )}
                     <div className="flex flex-col leading-tight">
                       <span className={`font-serif font-bold text-sm tracking-wide ${isDark ? 'text-white' : 'text-neutral-900'}`}>
-                        {companySettings?.name || 'Zhobies Wear'}
+                        {companySettings?.name || 'BinAfzal Wears'}
                       </span>
                       <span className="text-[#b8860b] text-[8px] tracking-[0.2em] uppercase font-medium">
                         {companySettings?.tagline || 'Official Store'}
@@ -1663,7 +1753,7 @@ export default function Admin() {
                       onChange={(e) =>
                         setCompanySettings((prev) => ({ ...prev, name: e.target.value }))
                       }
-                      placeholder="e.g. Zhobies Wear"
+                      placeholder="e.g. BinAfzal Wears"
                       className={`w-full border px-4 py-2.5 text-sm transition-all focus:outline-none rounded-none font-serif ${
                         isDark
                           ? 'bg-[#171410] border-[#b8860b]/30 focus:border-[#d4a017] text-white placeholder-neutral-600'
@@ -1671,7 +1761,7 @@ export default function Admin() {
                       }`}
                     />
                     <p className={`text-[11px] mt-1 ${isDark ? 'text-neutral-500' : 'text-neutral-600'}`}>
-                      Current website name: <strong>Zhobies Wear</strong>. Changing this will immediately reflect across the Navbar, Footer, and Admin panel.
+                      Current website name: <strong>BinAfzal Wears</strong>. Changing this will immediately reflect across the Navbar, Footer, and Admin panel.
                     </p>
                   </div>
 
@@ -1706,7 +1796,7 @@ export default function Admin() {
                       onChange={(e) =>
                         setCompanySettings((prev) => ({ ...prev, email: e.target.value }))
                       }
-                      placeholder="contact@zhobieswear.com"
+                      placeholder="binafzalwears@gmail.com"
                       className={`w-full border px-3.5 py-2.5 text-xs transition-all focus:outline-none rounded-none ${
                         isDark
                           ? 'bg-[#171410] border-[#b8860b]/20 focus:border-[#d4a017] text-white placeholder-neutral-600'
@@ -1804,6 +1894,311 @@ export default function Admin() {
           </div>
         )}
 
+        {/* ════════════════════ USER CONTROLLER & ACCESS TAB ════════════════════ */}
+        {activeTab === 'users' && canAccessSettings && (
+          <div>
+            {/* Top Toolbar */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div>
+                <h2 className={`font-serif text-xl font-bold ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+                  User Controller & Access Manager
+                </h2>
+                <p className={`text-xs mt-0.5 ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}>
+                  Create new credentials, grant administrative privileges, and govern database user access.
+                </p>
+              </div>
+
+              <button
+                onClick={() => {
+                  setSelectedUser(null)
+                  setIsUserModalOpen(true)
+                }}
+                className="btn-primary !py-2.5 !px-5 text-xs flex items-center gap-2 cursor-pointer self-start sm:self-auto"
+                id="add-user-btn"
+              >
+                <Plus size={15} />
+                New User Account
+              </button>
+            </div>
+
+            {/* Account Quick Reference / Requested Credential Banner */}
+            <div className={`p-4 border mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 ${
+              isDark ? 'bg-[#171410] border-[#b8860b]/30' : 'bg-white border-[#b8860b]/30 shadow-xs'
+            }`}>
+              <div className="flex items-start gap-3">
+                <div className="p-2 border border-[#b8860b]/40 bg-[#b8860b]/10 text-[#d4a017] shrink-0 mt-0.5">
+                  <KeyRound size={18} />
+                </div>
+                <div>
+                  <div className={`text-xs font-semibold ${isDark ? 'text-white' : 'text-neutral-900'} flex items-center gap-2 flex-wrap`}>
+                    <span>Requested Account Active:</span>
+                    <span className="px-2 py-0.5 text-[10px] font-mono font-bold bg-[#b8860b]/20 text-[#d4a017] border border-[#b8860b]/40">
+                      ahmad / ahmad123
+                    </span>
+                    <span className="px-1.5 py-0.5 text-[9px] uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                      Administrator
+                    </span>
+                  </div>
+                  <p className={`text-[11px] mt-1 ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}>
+                    You can switch accounts anytime by logging out. Any newly created user with Administrator privileges can sign in directly.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => reloadUsers()}
+                  className={`px-3 py-1.5 text-xs border transition-all flex items-center gap-1.5 cursor-pointer ${
+                    isDark
+                      ? 'border-[#b8860b]/20 text-neutral-400 hover:text-[#d4a017]'
+                      : 'border-[#b8860b]/30 text-neutral-600 hover:text-[#b8860b] bg-white'
+                  }`}
+                >
+                  <RefreshCw size={13} className={usersLoading ? 'animate-spin' : ''} />
+                  <span>Sync DB Users</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Success / Error Alerts */}
+            {userSuccessMsg && (
+              <div className="p-4 border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-xs flex items-center gap-2 mb-6">
+                <CheckCircle2 size={16} className="shrink-0" />
+                <span>{userSuccessMsg}</span>
+              </div>
+            )}
+            {userErrorMsg && (
+              <div className="p-4 border border-red-500/30 bg-red-500/10 text-red-400 text-xs flex items-center gap-2 mb-6">
+                <ShieldAlert size={16} className="shrink-0" />
+                <span>{userErrorMsg}</span>
+              </div>
+            )}
+
+            {/* Stat Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+              <StatCard
+                icon={Users}
+                label="Total System Users"
+                value={usersList.length}
+                sub="Registered in database"
+                color="border-[#b8860b]/30 text-[#d4a017]"
+              />
+              <StatCard
+                icon={Lock}
+                label="Administrators"
+                value={usersList.filter((u) => u.role === 'admin').length}
+                sub="Full dashboard & settings control"
+                color="border-amber-500/30 text-amber-400"
+              />
+              <StatCard
+                icon={Package}
+                label="Store Staff / Operators"
+                value={usersList.filter((u) => u.role !== 'admin').length}
+                sub="Orders and catalog management"
+                color="border-blue-500/30 text-blue-400"
+              />
+            </div>
+
+            {/* Filter & Search Bar */}
+            <div className={`p-4 glass border border-[#b8860b]/20 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 ${isDark ? '' : 'bg-white/80 shadow-xs'}`}>
+              {/* Role filter buttons */}
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                {['All', 'Admin', 'Staff'].map((role) => (
+                  <button
+                    key={role}
+                    onClick={() => setUserRoleFilter(role)}
+                    className={`px-3.5 py-1.5 text-xs uppercase tracking-wider transition-all cursor-pointer ${
+                      userRoleFilter === role
+                        ? 'bg-[#b8860b]/30 text-[#d4a017] border border-[#b8860b]'
+                        : isDark
+                        ? 'bg-[#171410] text-neutral-400 border border-[#b8860b]/15 hover:border-[#b8860b]/40'
+                        : 'bg-white text-neutral-600 border border-[#b8860b]/25 hover:border-[#b8860b] shadow-xs'
+                    }`}
+                  >
+                    {role}
+                  </button>
+                ))}
+              </div>
+
+              {/* Search input */}
+              <div className="w-full sm:w-72">
+                <input
+                  type="text"
+                  value={userSearchTerm}
+                  onChange={(e) => setUserSearchTerm(e.target.value)}
+                  placeholder="Search user, name, or email..."
+                  className={`w-full border px-3.5 py-2 text-xs transition-all focus:outline-none rounded-none ${
+                    isDark
+                      ? 'bg-[#171410] border-[#b8860b]/20 focus:border-[#d4a017] text-white placeholder-neutral-600'
+                      : 'bg-white border-[#b8860b]/30 focus:border-[#b8860b] text-neutral-900 placeholder-neutral-400'
+                  }`}
+                />
+              </div>
+            </div>
+
+            {/* Users Table */}
+            {usersLoading ? (
+              <div className="flex items-center justify-center py-24">
+                <Loader2 size={24} className="animate-spin text-[#b8860b]" />
+                <span className="ml-3 text-neutral-400 text-sm">Loading user accounts...</span>
+              </div>
+            ) : displayUsers.length === 0 ? (
+              <div className={`text-center py-16 glass border border-[#b8860b]/20 p-8 ${isDark ? '' : 'bg-white/80 shadow-sm'}`}>
+                <Users size={36} className="mx-auto text-neutral-500 mb-3" />
+                <p className={`font-serif text-base ${isDark ? 'text-white' : 'text-neutral-900'}`}>No users found</p>
+                <p className={`text-xs mt-1 mb-4 ${isDark ? 'text-neutral-500' : 'text-neutral-600'}`}>Try adjusting your search criteria or create a new user account.</p>
+                <button
+                  onClick={() => {
+                    setUserSearchTerm('')
+                    setUserRoleFilter('All')
+                  }}
+                  className="px-4 py-2 text-xs border border-[#b8860b]/40 text-[#d4a017] hover:bg-[#b8860b]/10 cursor-pointer"
+                >
+                  Reset Filters
+                </button>
+              </div>
+            ) : (
+              <div className={`glass border border-[#b8860b]/20 overflow-hidden ${isDark ? '' : 'bg-white/95 shadow-sm'}`}>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr className={`border-b ${isDark ? 'border-[#b8860b]/15 bg-[#171410]/80 text-neutral-400' : 'border-[#b8860b]/20 bg-[#faf8f5] text-neutral-700'}`}>
+                        <th className="py-3 px-4 uppercase tracking-wider font-semibold text-[10px]">User Account</th>
+                        <th className="py-3 px-4 uppercase tracking-wider font-semibold text-[10px]">Role / Access</th>
+                        <th className="py-3 px-4 uppercase tracking-wider font-semibold text-[10px]">Email Address</th>
+                        <th className="py-3 px-4 uppercase tracking-wider font-semibold text-[10px]">Status</th>
+                        <th className="py-3 px-4 uppercase tracking-wider font-semibold text-[10px]">Created</th>
+                        <th className="py-3 px-4 uppercase tracking-wider font-semibold text-[10px] text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#b8860b]/10">
+                      {displayUsers.map((u) => {
+                        const isAdminUser = u.role?.toLowerCase() === 'admin'
+                        const isSelf = u.username?.toLowerCase() === currentUser?.toLowerCase()
+
+                        return (
+                          <tr
+                            key={u.id || u.username}
+                            className={`transition-colors ${
+                              isDark ? 'hover:bg-[#171410]/50' : 'hover:bg-[#faf8f5]/80'
+                            }`}
+                          >
+                            {/* User Account */}
+                            <td className="py-3.5 px-4">
+                              <div className="flex items-center gap-3">
+                                <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs uppercase border ${
+                                  isAdminUser
+                                    ? 'bg-[#b8860b]/20 text-[#d4a017] border-[#b8860b]/50'
+                                    : 'bg-neutral-500/10 text-neutral-400 border-neutral-500/20'
+                                }`}>
+                                  {u.username ? u.username.charAt(0) : 'U'}
+                                </div>
+                                <div>
+                                  <div className="flex items-center gap-2">
+                                    <span className={`font-semibold text-sm ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+                                      {u.username}
+                                    </span>
+                                    {isSelf && (
+                                      <span className="px-1.5 py-0.2 text-[9px] uppercase tracking-wider bg-[#b8860b]/20 text-[#d4a017] border border-[#b8860b]/40">
+                                        You
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className={`text-[11px] ${isDark ? 'text-neutral-500' : 'text-neutral-600'}`}>
+                                    {u.full_name || 'No full name specified'}
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+
+                            {/* Role / Access */}
+                            <td className="py-3.5 px-4">
+                              {isAdminUser ? (
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold bg-[#b8860b]/15 text-[#d4a017] border border-[#b8860b]/40">
+                                  <KeyRound size={12} />
+                                  Administrator
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium bg-neutral-500/10 text-neutral-400 border border-neutral-500/20">
+                                  <User size={12} />
+                                  Store Staff
+                                </span>
+                              )}
+                            </td>
+
+                            {/* Email Address */}
+                            <td className="py-3.5 px-4">
+                              <span className={`text-xs ${u.email ? (isDark ? 'text-neutral-300' : 'text-neutral-800') : (isDark ? 'text-neutral-600' : 'text-neutral-500')}`}>
+                                {u.email || 'None'}
+                              </span>
+                            </td>
+
+                            {/* Status */}
+                            <td className="py-3.5 px-4">
+                              {u.is_verified ? (
+                                <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400 font-medium">
+                                  <CheckCircle2 size={12} />
+                                  Verified
+                                </span>
+                              ) : (
+                                <span className="text-[11px] text-neutral-500">
+                                  Active
+                                </span>
+                              )}
+                            </td>
+
+                            {/* Created */}
+                            <td className="py-3.5 px-4 text-neutral-500 text-[11px]">
+                              {formatDate(u.created_at)}
+                            </td>
+
+                            {/* Actions */}
+                            <td className="py-3.5 px-4 text-right">
+                              <div className="flex items-center justify-end gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedUser(u)
+                                    setIsUserModalOpen(true)
+                                  }}
+                                  className={`p-1.5 border transition-all cursor-pointer ${
+                                    isDark
+                                      ? 'border-[#b8860b]/20 text-neutral-400 hover:text-[#d4a017] hover:border-[#b8860b]'
+                                      : 'border-[#b8860b]/30 text-neutral-600 hover:text-[#b8860b] hover:border-[#b8860b] bg-white'
+                                  }`}
+                                  title={`Edit ${u.username}`}
+                                >
+                                  <Edit3 size={14} />
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={isSelf}
+                                  onClick={() => handleDeleteUser(u)}
+                                  className={`p-1.5 border transition-all cursor-pointer ${
+                                    isSelf
+                                      ? 'opacity-30 cursor-not-allowed border-neutral-700 text-neutral-600'
+                                      : isDark
+                                      ? 'border-red-500/20 text-neutral-400 hover:text-red-400 hover:border-red-500'
+                                      : 'border-red-300 text-neutral-600 hover:text-red-600 hover:border-red-400 bg-white'
+                                  }`}
+                                  title={isSelf ? 'Cannot delete your own active account' : `Delete ${u.username}`}
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
       </div>
 
       {/* Product Add/Edit Modal */}
@@ -1815,6 +2210,17 @@ export default function Admin() {
           setSelectedProduct(null)
         }}
         onSave={handleSaveProduct}
+      />
+
+      {/* User Add/Edit Modal */}
+      <UserModal
+        isOpen={isUserModalOpen}
+        user={selectedUser}
+        onClose={() => {
+          setIsUserModalOpen(false)
+          setSelectedUser(null)
+        }}
+        onSave={handleSaveUser}
       />
     </div>
   )

@@ -71,7 +71,7 @@ export default function Home() {
     return () => window.removeEventListener('products_updated', onUpdate)
   }, [])
 
-  const companyName = company?.name || 'Zhobie’s Store'
+  const companyName = company?.name || 'BinAfzal Wears'
 
   return (
     <div className="overflow-hidden">
@@ -344,7 +344,7 @@ export default function Home() {
               <div className="relative border border-[#b8860b]/30 p-2 bg-[#b8860b]/5">
                 <img
                   src="/collection-formal.jpg"
-                  alt="Zhobie Atelier Craftsmanship"
+                  alt="BinAfzal Atelier Craftsmanship"
                   className="w-full h-[400px] object-cover"
                 />
                 <div className="absolute -bottom-5 -right-5 bg-[#0d0b09] text-white p-5 border border-[#b8860b]/40 shadow-2xl hidden sm:block">
