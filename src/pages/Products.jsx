@@ -4,7 +4,6 @@ import {
   Search,
   SlidersHorizontal,
   Star,
-  Eye,
   ArrowRight,
   Check,
   X,
@@ -16,7 +15,6 @@ import {
   RefreshCw,
   Filter,
   Maximize2,
-  ZoomIn,
   History,
   TrendingUp,
   MessageSquare
@@ -459,7 +457,12 @@ export default function Products() {
                 >
                   <div>
                     {/* Image Container with Zoom & Badges */}
-                    <div className="relative h-72 overflow-hidden bg-neutral-950">
+                    <button
+                      type="button"
+                      onClick={() => openQuickView(p, 'details')}
+                      aria-label={`View details for ${p.name}`}
+                      className="relative block w-full h-72 overflow-hidden bg-neutral-950 p-0 text-left cursor-pointer"
+                    >
                       <img
                         src={p.image || '/collection-formal.jpg'}
                         alt={p.name}
@@ -489,23 +492,7 @@ export default function Products() {
                       <div className="absolute bottom-3 right-3 px-2 py-0.5 bg-black/80 backdrop-blur-sm text-[10px] text-[#d4a017] border border-[#b8860b]/30 z-10">
                         {p.category}
                       </div>
-
-                      {/* Quick Hover Overlay: Quick View + Fabric Zoom Hint */}
-                      <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 text-white text-xs uppercase tracking-wider font-semibold backdrop-blur-[2px]">
-                        <button
-                          onClick={() => openQuickView(p, 'details')}
-                          className="px-4 py-2 bg-[#b8860b] hover:bg-[#d4a017] text-white flex items-center gap-1.5 text-xs uppercase tracking-wider font-semibold transition-all cursor-pointer shadow-lg"
-                        >
-                          <Eye size={15} /> Quick View Details
-                        </button>
-                        <button
-                          onClick={() => openQuickView(p, 'details')}
-                          className="text-[11px] text-[#d4a017] hover:underline flex items-center gap-1 cursor-pointer"
-                        >
-                          <ZoomIn size={13} /> Interactive Fabric Zoom
-                        </button>
-                      </div>
-                    </div>
+                    </button>
 
                     {/* Body Info */}
                     <div className="p-6">
