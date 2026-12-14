@@ -172,12 +172,12 @@ export default function Footer() {
             </span>
             <span className="text-neutral-500">·</span>
             <a
-              href={BUSINESS_CONTACT.whatsappUrl}
+              href="https://wa.me/923256232379"
               target="_blank"
               rel="noopener noreferrer"
               className="text-[#b8860b] hover:text-[#d4a017] hover:underline transition-colors"
             >
-              {BUSINESS_CONTACT.phone}
+              +92 3256232379
             </a>
           </div>
         </div>

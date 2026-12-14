@@ -1,31 +1,16 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Search,
-  SlidersHorizontal,
   Star,
   ArrowRight,
-  Check,
   X,
-  Sparkles,
-  MessageCircle,
   Package,
-  Scissors,
-  ShieldCheck,
-  RefreshCw,
-  Filter,
-  Maximize2,
-  History,
-  TrendingUp,
-  MessageSquare
 } from 'lucide-react'
 import { useTheme } from '../hooks/useTheme'
-import { useCompany } from '../hooks/useCompany'
 import { fetchProducts, getLocalProducts } from '../utils/productsStore'
 import { getReviewsSummary } from '../utils/reviewsStore'
 import PageHeader from '../components/PageHeader'
-import ImageZoomViewer from '../components/ImageZoomViewer'
-import ProductReviews from '../components/ProductReviews'
 
 const WHATSAPP_NUMBER = '923247201988'
 
@@ -40,21 +25,15 @@ const quickChips = [
 
 export default function Products() {
   const { theme } = useTheme()
-  const { company } = useCompany()
+  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const isDark = theme === 'dark'
 
   const [products, setProducts] = useState(() => getLocalProducts())
-  const [loading, setLoading] = useState(false)
   const [searchTerm, setSearchTerm] = useState(() => searchParams.get('search') || '')
   const [isSearchFocused, setIsSearchFocused] = useState(false)
   const [sortBy, setSortBy] = useState('featured') // 'featured', 'price-asc', 'price-desc', 'rating'
   const [inStockOnly, setInStockOnly] = useState(false)
-  const [selectedProduct, setSelectedProduct] = useState(null)
-  const [activeModalTab, setActiveModalTab] = useState('details') // 'details' | 'reviews'
-  const [selectedSize, setSelectedSize] = useState('L')
-  const [selectedColor, setSelectedColor] = useState(null)
-  const [activeProductImage, setActiveProductImage] = useState('')
 
   const activeCategory = searchParams.get('category') || 'All'
   const searchContainerRef = useRef(null)
@@ -68,12 +47,10 @@ export default function Products() {
   }, [searchParams])
 
   useEffect(() => {
-    setLoading(true)
     fetchProducts()
       .then((data) => {
         if (data && data.length > 0) setProducts(data)
       })
-      .finally(() => setLoading(false))
 
     const onUpdate = () => setProducts(getLocalProducts())
     window.addEventListener('products_updated', onUpdate)
@@ -162,21 +139,9 @@ export default function Products() {
       .slice(0, 4)
   }, [searchTerm, products])
 
-  const openQuickView = (product, initialTab = 'details') => {
-    setSelectedProduct(product)
-    setActiveModalTab(initialTab)
-    const sizes = Array.isArray(product.sizes) && product.sizes.length > 0
-      ? product.sizes
-      : ['S', 'M', 'L', 'XL', 'XXL', 'Custom']
-    setSelectedSize(sizes[0])
-    setSelectedColor(
-      Array.isArray(product.colors) && product.colors.length > 0 ? product.colors[0] : null
-    )
-    setActiveProductImage(
-      Array.isArray(product.images) && product.images.length > 0
-        ? product.images[0]
-        : product.image || '/collection-formal.jpg'
-    )
+  const openProductPage = (product, initialTab = 'details') => {
+    const tabQuery = initialTab === 'reviews' ? '?tab=reviews' : ''
+    navigate(`/products/${encodeURIComponent(String(product.id))}${tabQuery}`)
   }
 
   const hasActiveFilters =
@@ -267,7 +232,7 @@ export default function Products() {
                       onClick={() => {
                         setSearchTerm(item.name)
                         setIsSearchFocused(false)
-                        openQuickView(item)
+                        openProductPage(item)
                       }}
                       className={`p-2.5 flex items-center justify-between gap-3 cursor-pointer transition-colors ${
                         isDark ? 'hover:bg-[#b8860b]/15' : 'hover:bg-amber-50'
@@ -459,7 +424,7 @@ export default function Products() {
                     {/* Image Container with Zoom & Badges */}
                     <button
                       type="button"
-                      onClick={() => openQuickView(p, 'details')}
+                      onClick={() => openProductPage(p, 'details')}
                       aria-label={`View details for ${p.name}`}
                       className="relative block w-full h-72 overflow-hidden bg-neutral-950 p-0 text-left cursor-pointer"
                     >
@@ -502,7 +467,7 @@ export default function Products() {
                         </span>
                         {/* Rating with click-to-reviews trigger */}
                         <button
-                          onClick={() => openQuickView(p, 'reviews')}
+                          onClick={() => openProductPage(p, 'reviews')}
                           className="flex items-center gap-1 text-[#d4a017] hover:underline cursor-pointer"
                           title="View customer reviews"
                         >
@@ -513,7 +478,7 @@ export default function Products() {
                       </div>
 
                       <h3
-                        onClick={() => openQuickView(p, 'details')}
+                        onClick={() => openProductPage(p, 'details')}
                         className={`font-serif font-bold text-lg line-clamp-1 group-hover:text-[#d4a017] transition-colors cursor-pointer ${
                           isDark ? 'text-white' : 'text-neutral-900'
                         }`}
@@ -557,7 +522,7 @@ export default function Products() {
                     } mt-3 flex items-center gap-3`}
                   >
                     <button
-                      onClick={() => openQuickView(p, 'details')}
+                      onClick={() => openProductPage(p, 'details')}
                       className="flex-1 py-2.5 text-xs border border-[#b8860b]/30 text-[#d4a017] hover:bg-[#b8860b]/10 transition-colors uppercase font-semibold tracking-wider cursor-pointer"
                     >
                       Quick View
@@ -580,219 +545,6 @@ export default function Products() {
         )}
       </div>
 
-      {/* ── Interactive Product Quick View & Zoom Modal ── */}
-      {selectedProduct && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md animate-fade-in">
-          <div
-            className={`relative w-full max-w-3xl border border-[#b8860b]/30 shadow-2xl max-h-[92vh] overflow-y-auto ${
-              isDark ? 'bg-[#0f0d0a] text-white' : 'bg-white text-neutral-900'
-            }`}
-          >
-            {/* Modal Header Bar with Tab Toggles */}
-            <div className="sticky top-0 z-30 flex items-center justify-between border-b border-[#b8860b]/20 px-6 py-4 bg-inherit backdrop-blur-md">
-              <div className="flex items-center gap-4">
-                <button
-                  onClick={() => setActiveModalTab('details')}
-                  className={`text-xs uppercase tracking-wider font-semibold pb-1 border-b-2 transition-all cursor-pointer ${
-                    activeModalTab === 'details'
-                      ? 'border-[#b8860b] text-[#d4a017]'
-                      : 'border-transparent text-neutral-400 hover:text-white'
-                  }`}
-                >
-                  Garment & Zoom Details
-                </button>
-                <button
-                  onClick={() => setActiveModalTab('reviews')}
-                  className={`text-xs uppercase tracking-wider font-semibold pb-1 border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
-                    activeModalTab === 'reviews'
-                      ? 'border-[#b8860b] text-[#d4a017]'
-                      : 'border-transparent text-neutral-400 hover:text-white'
-                  }`}
-                >
-                  <MessageSquare size={13} />
-                  <span>Customer Reviews</span>
-                  <span className="px-1.5 py-0.2 bg-[#b8860b]/20 text-[#d4a017] rounded text-[10px]">
-                    {getReviewsSummary(selectedProduct.id).total}
-                  </span>
-                </button>
-              </div>
-
-              <button
-                onClick={() => setSelectedProduct(null)}
-                className="p-1.5 text-neutral-400 hover:text-white hover:bg-neutral-800/40 rounded cursor-pointer"
-                aria-label="Close Modal"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <div className="p-6 sm:p-8">
-              {activeModalTab === 'details' ? (
-                /* Tab 1: Product Specs with ImageZoomViewer */
-                <div className="grid sm:grid-cols-2 gap-8 items-start">
-                  {/* Left Column: Interactive ImageZoomViewer */}
-                  <div>
-                    <ImageZoomViewer
-                      src={activeProductImage || selectedProduct.image || '/collection-formal.jpg'}
-                      alt={selectedProduct.name}
-                      badge={selectedProduct.badge}
-                      className="h-80 sm:h-96 border border-[#b8860b]/30 shadow-md"
-                    />
-                    {Array.isArray(selectedProduct.images) && selectedProduct.images.length > 1 && (
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {selectedProduct.images.map((image, index) => (
-                          <button
-                            key={`${image.slice(0, 32)}-${index}`}
-                            onClick={() => setActiveProductImage(image)}
-                            className={`w-14 h-14 border-2 overflow-hidden cursor-pointer transition-colors ${
-                              activeProductImage === image
-                                ? 'border-[#d4a017]'
-                                : 'border-[#b8860b]/25 hover:border-[#b8860b]/70'
-                            }`}
-                            aria-label={`View product image ${index + 1}`}
-                          >
-                            <img src={image} alt={`${selectedProduct.name} view ${index + 1}`} className="w-full h-full object-cover" />
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    <div className="mt-3 flex items-center justify-between text-[11px] text-neutral-500">
-                      <span>Garment Code: <strong>#{selectedProduct.id}</strong></span>
-                      <span className="text-[#d4a017] flex items-center gap-1">
-                        <Sparkles size={11} /> 100% Canvas Inspected
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Right Column: Garment Meta & WhatsApp Checkout */}
-                  <div className="space-y-4">
-                    <div>
-                      <span className="text-[#b8860b] text-[10px] uppercase tracking-widest font-bold">
-                        {selectedProduct.category} Collection
-                      </span>
-                      <h3 className="font-serif text-2xl sm:text-3xl font-bold mt-1">
-                        {selectedProduct.name}
-                      </h3>
-                      <div className="text-2xl font-serif font-bold text-[#d4a017] mt-2 font-mono">
-                        {selectedProduct.price}
-                      </div>
-                    </div>
-
-                    {/* Rating Banner with Clickable Reviews Switch */}
-                    <div className="flex items-center gap-3 text-xs">
-                      <div className="flex items-center gap-1 text-[#d4a017]">
-                        <Star size={14} className="fill-[#d4a017]" />
-                        <span className="font-bold">{getReviewsSummary(selectedProduct.id).average || 5}.0</span>
-                      </div>
-                      <button
-                        onClick={() => setActiveModalTab('reviews')}
-                        className="text-neutral-400 hover:text-[#d4a017] hover:underline cursor-pointer"
-                      >
-                        Read all {getReviewsSummary(selectedProduct.id).total} bespoke reviews &rarr;
-                      </button>
-                    </div>
-
-                    {/* Description */}
-                    <p className={`text-xs leading-relaxed ${isDark ? 'text-neutral-300' : 'text-neutral-600'}`}>
-                      {selectedProduct.description}
-                    </p>
-
-                    {/* Size Selector */}
-                    <div>
-                      <div className="flex items-center justify-between text-xs mb-1.5">
-                        <span className="text-neutral-400 uppercase text-[10px] tracking-wider font-semibold">
-                          Select Size:
-                        </span>
-                        <Link to="/about" className="text-[#d4a017] text-[10px] hover:underline">
-                          View Size Guide
-                        </Link>
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        {(Array.isArray(selectedProduct.sizes) && selectedProduct.sizes.length > 0
-                          ? selectedProduct.sizes
-                          : ['S', 'M', 'L', 'XL', 'XXL', 'Custom']
-                        ).map((size) => (
-                          <button
-                            key={size}
-                            onClick={() => setSelectedSize(size)}
-                            className={`w-11 h-9 text-xs font-semibold transition-all cursor-pointer border ${
-                              selectedSize === size
-                                ? 'bg-[#b8860b] text-white border-[#b8860b]'
-                                : isDark
-                                ? 'bg-[#171410] border-[#b8860b]/20 text-neutral-400 hover:text-white'
-                                : 'bg-neutral-100 border-neutral-300 text-neutral-800 hover:border-[#b8860b]'
-                            }`}
-                          >
-                            {size}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Color Selector */}
-                    {Array.isArray(selectedProduct.colors) && selectedProduct.colors.length > 0 && (
-                      <div>
-                        <span className="block text-neutral-400 uppercase text-[10px] tracking-wider font-semibold mb-1.5">
-                          Available Fabric Colorways: <span className="text-[#d4a017] normal-case">{selectedColor}</span>
-                        </span>
-                        <div className="flex items-center gap-2">
-                          {selectedProduct.colors.map((color, i) => (
-                            <button
-                              key={i}
-                              onClick={() => setSelectedColor(color)}
-                              className={`w-6 h-6 rounded-full border-2 transition-all cursor-pointer ${
-                                selectedColor === color
-                                  ? 'border-[#d4a017] scale-110 shadow-md'
-                                  : 'border-white/40 opacity-70 hover:opacity-100'
-                              }`}
-                              style={{ backgroundColor: color }}
-                              title={color}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Actions */}
-                    <div className="pt-3 space-y-2.5">
-                      <a
-                        href={`https://wa.me/${WHATSAPP_NUMBER}?text=Hi!%20I%20would%20like%20to%20order%20${encodeURIComponent(
-                          selectedProduct.name
-                        )}%20(Size:%20${selectedSize}${
-                          selectedColor ? `,%20Color:%20${selectedColor}` : ''
-                        },%20${selectedProduct.price}).`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full py-3.5 bg-gradient-to-r from-[#b8860b] to-[#d4a017] text-[#0d0b09] text-xs uppercase tracking-widest font-bold transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#b8860b]/20 hover:brightness-110"
-                      >
-                        <MessageCircle size={16} />
-                        <span>Confirm Order on WhatsApp (Size {selectedSize})</span>
-                      </a>
-
-                      <Link
-                        to="/contact"
-                        className={`w-full py-2.5 text-xs border text-center uppercase tracking-wider font-semibold transition-all block ${
-                          isDark
-                            ? 'border-[#b8860b]/30 text-[#d4a017] hover:bg-[#b8860b]/10'
-                            : 'border-[#b8860b]/40 text-[#b8860b] hover:bg-[#b8860b]/10 bg-white'
-                        }`}
-                      >
-                        Book Custom Measurement Appointment
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                /* Tab 2: Customer Reviews & Write Review Form */
-                <ProductReviews
-                  productId={selectedProduct.id}
-                  productName={selectedProduct.name}
-                />
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

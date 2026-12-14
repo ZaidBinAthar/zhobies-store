@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  Scissors, Gem, ShieldCheck, HeartHandshake,
-  Award, Star, Sparkles, Check, ArrowRight, Clock,
+  Scissors, Gem, HeartHandshake,
+  Award, Star, Check, ArrowRight,
   MapPin, Quote, Music2, Mail, Phone, RotateCw
 } from 'lucide-react'
 import { useTheme } from '../hooks/useTheme'
@@ -156,7 +156,9 @@ export default function About() {
               type="button"
               onClick={() => setIsCardFlipped((flipped) => !flipped)}
               aria-pressed={isCardFlipped}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#b8860b]/40 bg-[#b8860b]/10 text-[#d4a017] text-xs font-semibold hover:bg-[#b8860b]/20 transition-colors cursor-pointer"
+              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#b8860b]/40 bg-[#b8860b]/10 text-xs font-semibold hover:bg-[#b8860b]/20 transition-colors cursor-pointer ${
+                isDark ? 'text-[#d4a017]' : 'text-[#8b6508]'
+              }`}
             >
               <RotateCw size={15} />
               {isCardFlipped ? 'Show front' : 'Flip card'}
@@ -175,47 +177,61 @@ export default function About() {
             >
               {/* Front of the card */}
               <div
-                className="absolute inset-0 min-h-[420px] overflow-hidden rounded-[28px] border border-[#b8860b]/35 p-6 sm:p-9 text-white shadow-2xl flex flex-col"
+                className={`absolute inset-0 min-h-[420px] overflow-hidden rounded-[28px] border border-[#b8860b]/35 p-6 sm:p-9 shadow-2xl flex flex-col ${
+                  isDark ? 'text-white' : 'text-neutral-900'
+                }`}
                 style={{
                   backfaceVisibility: 'hidden',
                   WebkitBackfaceVisibility: 'hidden',
-                  backgroundImage: 'radial-gradient(circle at 85% 12%, rgba(184, 134, 11, 0.18), transparent 32%), radial-gradient(rgba(212, 160, 23, 0.09) 1px, transparent 1px), linear-gradient(135deg, #120f0c, #0d0b09 58%, #171410)',
+                  backgroundImage: isDark
+                    ? 'radial-gradient(circle at 85% 12%, rgba(184, 134, 11, 0.18), transparent 32%), radial-gradient(rgba(212, 160, 23, 0.09) 1px, transparent 1px), linear-gradient(135deg, #120f0c, #0d0b09 58%, #171410)'
+                    : 'radial-gradient(circle at 85% 12%, rgba(184, 134, 11, 0.12), transparent 32%), radial-gradient(rgba(139, 101, 8, 0.07) 1px, transparent 1px), linear-gradient(135deg, #fffdf8, #f7f1e4 58%, #fffaf0)',
                   backgroundSize: 'auto, 18px 18px, auto',
                 }}
               >
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg border border-[#b8860b]/50 text-[#d4a017] flex items-center justify-center font-bold">
+                    <div className={`w-9 h-9 rounded-lg border border-[#b8860b]/50 flex items-center justify-center font-bold ${
+                      isDark ? 'text-[#d4a017]' : 'text-[#8b6508]'
+                    }`}>
                       B
                     </div>
-                    <span className="text-[11px] uppercase tracking-[0.18em] text-neutral-300">
-                      BinAfzal <strong className="text-white">Wears</strong>
+                    <span className={`text-[11px] uppercase tracking-[0.18em] ${isDark ? 'text-neutral-300' : 'text-neutral-600'}`}>
+                      BinAfzal <strong className={isDark ? 'text-white' : 'text-neutral-900'}>Wears</strong>
                     </span>
                   </div>
-                  <span className="px-3 py-1.5 rounded-full border border-[#b8860b]/35 bg-[#b8860b]/10 text-[10px] uppercase tracking-wider text-[#d4a017]">
+                  <span className={`px-3 py-1.5 rounded-full border border-[#b8860b]/35 bg-[#b8860b]/10 text-[10px] uppercase tracking-wider ${
+                    isDark ? 'text-[#d4a017]' : 'text-[#8b6508]'
+                  }`}>
                     Digital ID
                   </span>
                 </div>
 
                 <div className="flex-1 grid md:grid-cols-[170px_1fr] items-center gap-7 sm:gap-10 py-8">
-                  <div className="w-32 h-36 sm:w-36 sm:h-40 rounded-[26px] border border-[#b8860b]/45 bg-gradient-to-br from-[#b8860b]/30 via-[#171410] to-[#0d0b09] flex items-center justify-center shadow-[0_0_45px_rgba(184,134,11,0.18)]">
-                    <span className="font-sans text-4xl font-bold tracking-tight text-white">ZA</span>
+                  <div className={`w-32 h-36 sm:w-36 sm:h-40 rounded-[26px] border border-[#b8860b]/45 flex items-center justify-center shadow-[0_0_45px_rgba(184,134,11,0.18)] ${
+                    isDark
+                      ? 'bg-gradient-to-br from-[#b8860b]/30 via-[#171410] to-[#0d0b09]'
+                      : 'bg-gradient-to-br from-[#b8860b]/20 via-white to-[#f7f1e4]'
+                  }`}>
+                    <span className={`font-sans text-4xl font-bold tracking-tight ${isDark ? 'text-white' : 'text-[#8b6508]'}`}>ZA</span>
                   </div>
                   <div>
-                    <span className="text-[10px] uppercase tracking-[0.25em] text-[#d4a017] font-semibold">
+                    <span className={`text-[10px] uppercase tracking-[0.25em] font-semibold ${
+                      isDark ? 'text-[#d4a017]' : 'text-[#8b6508]'
+                    }`}>
                       Founder · BinAfzal Wears
                     </span>
                     <h3 className="font-sans text-4xl sm:text-5xl font-bold tracking-tight mt-2">
                       Zohaib Afzal
                     </h3>
-                    <p className="text-sm sm:text-base text-neutral-300 mt-3">
+                    <p className={`text-sm sm:text-base mt-3 ${isDark ? 'text-neutral-300' : 'text-neutral-600'}`}>
                       Bringing personal style and thoughtful tailoring together.
                     </p>
                     <div className="flex flex-wrap gap-2 mt-5">
                       {['Apparel', 'Bespoke tailoring', 'Faisalabad'].map((tag) => (
                         <span
                           key={tag}
-                          className="px-3 py-1.5 rounded-full border border-[#b8860b]/30 bg-[#b8860b]/10 text-[10px] text-[#e8c547]"
+                          className={`px-3 py-1.5 rounded-full border border-[#b8860b]/30 bg-[#b8860b]/10 text-[10px] ${isDark ? 'text-[#e8c547]' : 'text-[#8b6508]'}`}
                         >
                           {tag}
                         </span>
@@ -226,12 +242,14 @@ export default function About() {
 
                 <div className="border-t border-[#b8860b]/25 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <span className="block text-[9px] uppercase tracking-[0.2em] text-[#d4a017]/70">
+                    <span className={`block text-[9px] uppercase tracking-[0.2em] ${
+                      isDark ? 'text-[#d4a017]/70' : 'text-[#8b6508]'
+                    }`}>
                       Email
                     </span>
-                    <span className="text-xs text-neutral-200">{BUSINESS_CONTACT.email}</span>
+                    <span className={`text-xs ${isDark ? 'text-neutral-200' : 'text-neutral-700'}`}>{BUSINESS_CONTACT.email}</span>
                   </div>
-                  <span className="text-[10px] text-neutral-400">
+                  <span className={`text-[10px] ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}>
                     {BUSINESS_CONTACT.address}
                   </span>
                 </div>
@@ -239,20 +257,26 @@ export default function About() {
 
               {/* Back of the card */}
               <div
-                className="absolute inset-0 min-h-[420px] overflow-hidden rounded-[28px] border border-[#b8860b]/35 p-6 sm:p-9 text-white shadow-2xl flex flex-col"
+                className={`absolute inset-0 min-h-[420px] overflow-hidden rounded-[28px] border border-[#b8860b]/35 p-6 sm:p-9 shadow-2xl flex flex-col ${
+                  isDark ? 'text-white' : 'text-neutral-900'
+                }`}
                 style={{
                   transform: 'rotateY(180deg)',
                   backfaceVisibility: 'hidden',
                   WebkitBackfaceVisibility: 'hidden',
-                  backgroundImage: 'radial-gradient(circle at 15% 90%, rgba(184, 134, 11, 0.18), transparent 34%), radial-gradient(rgba(212, 160, 23, 0.09) 1px, transparent 1px), linear-gradient(135deg, #120f0c, #0d0b09 58%, #171410)',
+                  backgroundImage: isDark
+                    ? 'radial-gradient(circle at 15% 90%, rgba(184, 134, 11, 0.18), transparent 34%), radial-gradient(rgba(212, 160, 23, 0.09) 1px, transparent 1px), linear-gradient(135deg, #120f0c, #0d0b09 58%, #171410)'
+                    : 'radial-gradient(circle at 15% 90%, rgba(184, 134, 11, 0.12), transparent 34%), radial-gradient(rgba(139, 101, 8, 0.07) 1px, transparent 1px), linear-gradient(135deg, #fffdf8, #f7f1e4 58%, #fffaf0)',
                   backgroundSize: 'auto, 18px 18px, auto',
                 }}
               >
                 <div className="flex items-center justify-between gap-4">
-                  <span className="text-[11px] uppercase tracking-[0.18em] text-neutral-300">
+                  <span className={`text-[11px] uppercase tracking-[0.18em] ${isDark ? 'text-neutral-300' : 'text-neutral-600'}`}>
                     Zohaib Afzal · Contact
                   </span>
-                  <span className="px-3 py-1.5 rounded-full border border-[#b8860b]/35 bg-[#b8860b]/10 text-[10px] uppercase tracking-wider text-[#d4a017]">
+                  <span className={`px-3 py-1.5 rounded-full border border-[#b8860b]/35 bg-[#b8860b]/10 text-[10px] uppercase tracking-wider ${
+                    isDark ? 'text-[#d4a017]' : 'text-[#8b6508]'
+                  }`}>
                     Back of card
                   </span>
                 </div>
@@ -264,20 +288,26 @@ export default function About() {
                   <div className="grid sm:grid-cols-2 gap-3 mb-5">
                     <a
                       href={`tel:+${BUSINESS_CONTACT.phoneDigits}`}
-                      className="flex items-center gap-3 p-3.5 rounded-xl border border-[#b8860b]/25 bg-white/[0.04] text-neutral-200 hover:border-[#d4a017]/60 transition-colors"
+                      className={`flex items-center gap-3 p-3.5 rounded-xl border border-[#b8860b]/25 transition-colors hover:border-[#d4a017]/60 ${
+                        isDark ? 'bg-white/[0.04] text-neutral-200' : 'bg-white/70 text-neutral-800'
+                      }`}
                     >
-                      <Phone size={17} className="text-[#d4a017] shrink-0" />
+                      <Phone size={17} className={`shrink-0 ${isDark ? 'text-[#d4a017]' : 'text-[#8b6508]'}`} />
                       <span className="text-sm">{BUSINESS_CONTACT.phone}</span>
                     </a>
                     <a
                       href={`mailto:${BUSINESS_CONTACT.email}`}
-                      className="flex items-center gap-3 p-3.5 rounded-xl border border-[#b8860b]/25 bg-white/[0.04] text-neutral-200 hover:border-[#d4a017]/60 transition-colors"
+                      className={`flex items-center gap-3 p-3.5 rounded-xl border border-[#b8860b]/25 transition-colors hover:border-[#d4a017]/60 ${
+                        isDark ? 'bg-white/[0.04] text-neutral-200' : 'bg-white/70 text-neutral-800'
+                      }`}
                     >
-                      <Mail size={17} className="text-[#d4a017] shrink-0" />
+                      <Mail size={17} className={`shrink-0 ${isDark ? 'text-[#d4a017]' : 'text-[#8b6508]'}`} />
                       <span className="text-sm break-all">{BUSINESS_CONTACT.email}</span>
                     </a>
-                    <div className="sm:col-span-2 flex items-center gap-3 p-3.5 rounded-xl border border-[#b8860b]/25 bg-white/[0.04] text-neutral-200">
-                      <MapPin size={17} className="text-[#d4a017] shrink-0" />
+                    <div className={`sm:col-span-2 flex items-center gap-3 p-3.5 rounded-xl border border-[#b8860b]/25 ${
+                      isDark ? 'bg-white/[0.04] text-neutral-200' : 'bg-white/70 text-neutral-800'
+                    }`}>
+                      <MapPin size={17} className={`shrink-0 ${isDark ? 'text-[#d4a017]' : 'text-[#8b6508]'}`} />
                       <span className="text-sm">{BUSINESS_CONTACT.address}</span>
                     </div>
                   </div>
@@ -290,7 +320,9 @@ export default function About() {
                           href={social.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#b8860b]/30 bg-[#b8860b]/10 text-xs font-medium text-[#e8c547] hover:bg-[#b8860b]/20 transition-colors"
+                          className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#b8860b]/30 bg-[#b8860b]/10 text-xs font-medium hover:bg-[#b8860b]/20 transition-colors ${
+                            isDark ? 'text-[#e8c547]' : 'text-[#8b6508]'
+                          }`}
                         >
                           <Icon size={14} />
                           {social.label}
@@ -300,7 +332,9 @@ export default function About() {
                   </div>
                 </div>
 
-                <div className="border-t border-[#b8860b]/25 pt-4 flex items-center justify-between gap-3 text-[10px] text-neutral-400">
+                <div className={`border-t border-[#b8860b]/25 pt-4 flex items-center justify-between gap-3 text-[10px] ${
+                  isDark ? 'text-neutral-400' : 'text-neutral-600'
+                }`}>
                   <span>Millat Town, Faisalabad</span>
                   <span>BinAfzal Wears</span>
                 </div>
