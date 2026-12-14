@@ -39,12 +39,22 @@ export async function initDatabase() {
       badge VARCHAR(50),
       colors TEXT[],
       image TEXT,
+      images TEXT[],
+      sizes TEXT[],
       rating NUMERIC(2,1) DEFAULT 5.0,
       reviews INT DEFAULT 0,
       description TEXT,
       in_stock BOOLEAN DEFAULT TRUE,
       created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
     )
+  `;
+
+  await sql`
+    ALTER TABLE products ADD COLUMN IF NOT EXISTS images TEXT[]
+  `;
+
+  await sql`
+    ALTER TABLE products ADD COLUMN IF NOT EXISTS sizes TEXT[]
   `;
 
   await sql`

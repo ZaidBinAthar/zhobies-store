@@ -56,6 +56,7 @@ export default function Products() {
   const [activeModalTab, setActiveModalTab] = useState('details') // 'details' | 'reviews'
   const [selectedSize, setSelectedSize] = useState('L')
   const [selectedColor, setSelectedColor] = useState(null)
+  const [activeProductImage, setActiveProductImage] = useState('')
 
   const activeCategory = searchParams.get('category') || 'All'
   const searchContainerRef = useRef(null)
@@ -166,9 +167,17 @@ export default function Products() {
   const openQuickView = (product, initialTab = 'details') => {
     setSelectedProduct(product)
     setActiveModalTab(initialTab)
-    setSelectedSize('L')
+    const sizes = Array.isArray(product.sizes) && product.sizes.length > 0
+      ? product.sizes
+      : ['S', 'M', 'L', 'XL', 'XXL', 'Custom']
+    setSelectedSize(sizes[0])
     setSelectedColor(
       Array.isArray(product.colors) && product.colors.length > 0 ? product.colors[0] : null
+    )
+    setActiveProductImage(
+      Array.isArray(product.images) && product.images.length > 0
+        ? product.images[0]
+        : product.image || '/collection-formal.jpg'
     )
   }
 
@@ -637,11 +646,29 @@ export default function Products() {
                   {/* Left Column: Interactive ImageZoomViewer */}
                   <div>
                     <ImageZoomViewer
-                      src={selectedProduct.image || '/collection-formal.jpg'}
+                      src={activeProductImage || selectedProduct.image || '/collection-formal.jpg'}
                       alt={selectedProduct.name}
                       badge={selectedProduct.badge}
                       className="h-80 sm:h-96 border border-[#b8860b]/30 shadow-md"
                     />
+                    {Array.isArray(selectedProduct.images) && selectedProduct.images.length > 1 && (
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {selectedProduct.images.map((image, index) => (
+                          <button
+                            key={`${image.slice(0, 32)}-${index}`}
+                            onClick={() => setActiveProductImage(image)}
+                            className={`w-14 h-14 border-2 overflow-hidden cursor-pointer transition-colors ${
+                              activeProductImage === image
+                                ? 'border-[#d4a017]'
+                                : 'border-[#b8860b]/25 hover:border-[#b8860b]/70'
+                            }`}
+                            aria-label={`View product image ${index + 1}`}
+                          >
+                            <img src={image} alt={`${selectedProduct.name} view ${index + 1}`} className="w-full h-full object-cover" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     <div className="mt-3 flex items-center justify-between text-[11px] text-neutral-500">
                       <span>Garment Code: <strong>#{selectedProduct.id}</strong></span>
                       <span className="text-[#d4a017] flex items-center gap-1">
@@ -694,7 +721,10 @@ export default function Products() {
                         </Link>
                       </div>
                       <div className="flex flex-wrap gap-2">
-                        {['S', 'M', 'L', 'XL', 'XXL', 'Custom'].map((size) => (
+                        {(Array.isArray(selectedProduct.sizes) && selectedProduct.sizes.length > 0
+                          ? selectedProduct.sizes
+                          : ['S', 'M', 'L', 'XL', 'XXL', 'Custom']
+                        ).map((size) => (
                           <button
                             key={size}
                             onClick={() => setSelectedSize(size)}
@@ -716,7 +746,7 @@ export default function Products() {
                     {Array.isArray(selectedProduct.colors) && selectedProduct.colors.length > 0 && (
                       <div>
                         <span className="block text-neutral-400 uppercase text-[10px] tracking-wider font-semibold mb-1.5">
-                          Available Fabric Colorways:
+                          Available Fabric Colorways: <span className="text-[#d4a017] normal-case">{selectedColor}</span>
                         </span>
                         <div className="flex items-center gap-2">
                           {selectedProduct.colors.map((color, i) => (

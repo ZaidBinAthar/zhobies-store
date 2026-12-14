@@ -44,14 +44,14 @@ export default async function products(req: Request): Promise<Response> {
       let rows;
       if (category && category !== "All") {
         rows = await sql`
-          SELECT id, name, category, price, badge, colors, image, rating, reviews, description, in_stock, created_at
+          SELECT id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, created_at
           FROM products
           WHERE category = ${category}
           ORDER BY id ASC
         `;
       } else {
         rows = await sql`
-          SELECT id, name, category, price, badge, colors, image, rating, reviews, description, in_stock, created_at
+          SELECT id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, created_at
           FROM products
           ORDER BY id ASC
         `;
@@ -67,6 +67,10 @@ export default async function products(req: Request): Promise<Response> {
           badge: r.badge || "",
           colors: Array.isArray(r.colors) ? r.colors : [],
           image: r.image || "/collection-formal.jpg",
+          images: Array.isArray(r.images) && r.images.length > 0
+            ? r.images
+            : [r.image || "/collection-formal.jpg"],
+          sizes: Array.isArray(r.sizes) ? r.sizes : [],
           rating: Number(r.rating) || 5,
           reviews: Number(r.reviews) || 0,
           description: r.description || "",
@@ -79,7 +83,7 @@ export default async function products(req: Request): Promise<Response> {
     // POST /products (Add new product)
     if (req.method === "POST") {
       const body = await req.json();
-      const { name, category, price, badge, colors, image, description, rating, reviews, inStock } = body;
+      const { name, category, price, badge, colors, image, images, sizes, description, rating, reviews, inStock } = body;
 
       if (!name || !category || !price) {
         return json(400, { error: "Missing required fields: name, category, price" });
@@ -87,14 +91,16 @@ export default async function products(req: Request): Promise<Response> {
 
       const colorsArr = Array.isArray(colors) ? colors : [];
       const img = image || "/collection-formal.jpg";
+      const imageList = Array.isArray(images) && images.length > 0 ? images : [img];
+      const sizeList = Array.isArray(sizes) ? sizes : [];
       const rat = rating ? Number(rating) : 5.0;
       const rev = reviews ? Number(reviews) : 0;
       const stock = inStock !== false;
 
       const result = await sql`
-        INSERT INTO products (name, category, price, badge, colors, image, rating, reviews, description, in_stock)
-        VALUES (${name}, ${category}, ${price}, ${badge || null}, ${colorsArr}, ${img}, ${rat}, ${rev}, ${description || ''}, ${stock})
-        RETURNING id, name, category, price, badge, colors, image, rating, reviews, description, in_stock, created_at
+        INSERT INTO products (name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock)
+        VALUES (${name}, ${category}, ${price}, ${badge || null}, ${colorsArr}, ${img}, ${imageList}, ${sizeList}, ${rat}, ${rev}, ${description || ''}, ${stock})
+        RETURNING id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, created_at
       `;
 
       return json(201, {
@@ -106,7 +112,7 @@ export default async function products(req: Request): Promise<Response> {
     // PUT /products (Update product)
     if (req.method === "PUT") {
       const body = await req.json();
-      const { id, name, category, price, badge, colors, image, description, rating, reviews, inStock } = body;
+      const { id, name, category, price, badge, colors, image, images, sizes, description, rating, reviews, inStock } = body;
 
       if (!id) {
         return json(400, { error: "Missing product id" });
@@ -114,6 +120,8 @@ export default async function products(req: Request): Promise<Response> {
 
       const colorsArr = Array.isArray(colors) ? colors : [];
       const img = image || "/collection-formal.jpg";
+      const imageList = Array.isArray(images) && images.length > 0 ? images : [img];
+      const sizeList = Array.isArray(sizes) ? sizes : [];
       const rat = rating ? Number(rating) : 5.0;
       const rev = reviews ? Number(reviews) : 0;
       const stock = inStock !== false;
@@ -127,12 +135,14 @@ export default async function products(req: Request): Promise<Response> {
           badge = ${badge || null},
           colors = ${colorsArr},
           image = ${img},
+          images = ${imageList},
+          sizes = ${sizeList},
           rating = ${rat},
           reviews = ${rev},
           description = ${description || ''},
           in_stock = ${stock}
         WHERE id = ${id}
-        RETURNING id, name, category, price, badge, colors, image, rating, reviews, description, in_stock, created_at
+        RETURNING id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, created_at
       `;
 
       if (result.length === 0) {

@@ -7,7 +7,7 @@ import {
   RefreshCw, Loader2, Inbox, Lock, LogOut,
   ShoppingBag, Package, CheckCircle, Clock,
   Shirt, ArrowLeft, Star, MapPin, Plus, Edit3, Trash2, X, Check, Image as ImageIcon, Upload,
-  Settings, Building, Save, Sun, Moon,
+  Settings, Building, Save, Sun, Moon, Sparkles,
   Users, KeyRound, ShieldAlert, CheckCircle2
 } from 'lucide-react'
 import {
@@ -237,7 +237,9 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
     price: 'PKR ',
     badge: '',
     image: '/collection-formal.jpg',
-    colors: '#1a237e, #37474f, #212121',
+    images: ['/collection-formal.jpg'],
+    colors: ['#1a237e', '#37474f', '#212121'],
+    sizes: 'S, M, L, XL, XXL, Custom',
     description: '',
     rating: 5,
     reviews: 0,
@@ -245,6 +247,7 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
   })
   const [saving, setSaving] = useState(false)
   const [imageError, setImageError] = useState('')
+  const [newColor, setNewColor] = useState('#b8860b')
   const fileInputRef = useRef(null)
 
   useEffect(() => {
@@ -256,7 +259,15 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
         price: product.price || 'PKR ',
         badge: product.badge || '',
         image: product.image || '/collection-formal.jpg',
-        colors: Array.isArray(product.colors) ? product.colors.join(', ') : (product.colors || ''),
+        images: Array.isArray(product.images) && product.images.length > 0
+          ? product.images
+          : [product.image || '/collection-formal.jpg'],
+        colors: Array.isArray(product.colors)
+          ? product.colors
+          : String(product.colors || '').split(',').map((color) => color.trim()).filter(Boolean),
+        sizes: Array.isArray(product.sizes) && product.sizes.length > 0
+          ? product.sizes.join(', ')
+          : 'S, M, L, XL, XXL, Custom',
         description: product.description || '',
         rating: product.rating || 5,
         reviews: product.reviews || 0,
@@ -269,7 +280,9 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
         price: 'PKR ',
         badge: 'New',
         image: '/collection-formal.jpg',
-        colors: '#1a237e, #37474f, #212121',
+        images: ['/collection-formal.jpg'],
+        colors: ['#1a237e', '#37474f', '#212121'],
+        sizes: 'S, M, L, XL, XXL, Custom',
         description: '',
         rating: 5,
         reviews: 12,
@@ -279,56 +292,67 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
   }, [product, isOpen])
 
   // Handle uploading photos from device gallery or camera
-  const handleImageUpload = (e) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-
+  const handleImageUpload = async (e) => {
+    const files = Array.from(e.target.files || [])
+    e.target.value = ''
+    if (files.length === 0) return
     setImageError('')
 
-    if (!file.type.startsWith('image/')) {
-      setImageError('Please select a valid image file (JPG, PNG, WEBP, etc.)')
+    const validFiles = files.filter((file) => file.type.startsWith('image/'))
+    if (validFiles.length !== files.length) {
+      setImageError('Some files were skipped. Please select valid image files.')
+    }
+    if (validFiles.length === 0) {
+      if (files.length > 0) setImageError('Please select valid image files (JPG, PNG, WEBP, etc.)')
       return
     }
 
-    const reader = new FileReader()
-    reader.onload = (event) => {
-      const img = new Image()
-      img.onload = () => {
-        const canvas = document.createElement('canvas')
-        const MAX_WIDTH = 1200
-        const MAX_HEIGHT = 1200
-        let width = img.width
-        let height = img.height
+    try {
+      const uploadedImages = await Promise.all(validFiles.map((file) => new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = (event) => {
+          const img = new Image()
+          img.onload = () => {
+            const canvas = document.createElement('canvas')
+            const MAX_WIDTH = 1200
+            const MAX_HEIGHT = 1200
+            let width = img.width
+            let height = img.height
 
-        if (width > height) {
-          if (width > MAX_WIDTH) {
-            height *= MAX_WIDTH / width
-            width = MAX_WIDTH
+            if (width > height) {
+              if (width > MAX_WIDTH) {
+                height *= MAX_WIDTH / width
+                width = MAX_WIDTH
+              }
+            } else if (height > MAX_HEIGHT) {
+              width *= MAX_HEIGHT / height
+              height = MAX_HEIGHT
+            }
+
+            canvas.width = width
+            canvas.height = height
+            const ctx = canvas.getContext('2d')
+            if (!ctx) {
+              reject(new Error('Could not process image'))
+              return
+            }
+            ctx.drawImage(img, 0, 0, width, height)
+            resolve(canvas.toDataURL('image/jpeg', 0.85))
           }
-        } else {
-          if (height > MAX_HEIGHT) {
-            width *= MAX_HEIGHT / height
-            height = MAX_HEIGHT
-          }
+          img.onerror = () => reject(new Error('Failed to process image'))
+          img.src = event.target.result
         }
-
-        canvas.width = width
-        canvas.height = height
-        const ctx = canvas.getContext('2d')
-        ctx.drawImage(img, 0, 0, width, height)
-
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.85)
-        setFormData((prev) => ({ ...prev, image: dataUrl }))
-      }
-      img.onerror = () => {
-        setImageError('Failed to process image')
-      }
-      img.src = event.target.result
+        reader.onerror = () => reject(new Error('Failed to read file from device'))
+        reader.readAsDataURL(file)
+      })))
+      setFormData((prev) => {
+        const images = [...uploadedImages, ...(prev.images || [prev.image])]
+          .filter((image, index, list) => image && list.indexOf(image) === index)
+        return { ...prev, image: uploadedImages[0], images }
+      })
+    } catch (error) {
+      setImageError(error instanceof Error ? error.message : 'Failed to read selected images')
     }
-    reader.onerror = () => {
-      setImageError('Failed to read file from device')
-    }
-    reader.readAsDataURL(file)
   }
 
   if (!isOpen) return null
@@ -336,14 +360,22 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setSaving(true)
-    const colorsArray = formData.colors
+    const colorsArray = formData.colors.filter(Boolean)
+    const sizesArray = formData.sizes
       .split(',')
-      .map((c) => c.trim())
+      .map((size) => size.trim())
       .filter(Boolean)
+    const images = (formData.images || [formData.image])
+      .filter((image, index, list) => image && list.indexOf(image) === index)
+    const productImages = formData.image
+      ? [formData.image, ...images.filter((image) => image !== formData.image)]
+      : images
 
     const payload = {
       ...formData,
+      images: productImages,
       colors: colorsArray,
+      sizes: sizesArray,
       rating: Number(formData.rating) || 5,
       reviews: Number(formData.reviews) || 0,
     }
@@ -369,6 +401,44 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
   const labelCls = `block text-xs uppercase tracking-wider mb-1 ${
     isDark ? 'text-neutral-400' : 'text-neutral-600'
   }`
+
+  const setPrimaryImage = (image) => {
+    setFormData((prev) => ({
+      ...prev,
+      image,
+      images: image
+        ? [image, ...(prev.images || []).filter((item) => item !== image)]
+        : (prev.images || []).filter((item) => item !== prev.image),
+    }))
+  }
+
+  const addColor = () => {
+    setFormData((prev) => (
+      prev.colors.some((color) => color.toLowerCase() === newColor.toLowerCase())
+        ? prev
+        : { ...prev, colors: [...prev.colors, newColor] }
+    ))
+  }
+
+  const generateDescription = () => {
+    const categoryDetails = {
+      Formal: 'polished occasions and professional dressing',
+      Casual: 'everyday comfort and relaxed styling',
+      Traditional: 'celebrations and a refined traditional look',
+      Accessories: 'effortless styling and everyday use',
+      Bespoke: 'your measurements and personal style preferences',
+      'Bespoke Stitching': 'your measurements and personal style preferences',
+    }
+    const category = formData.category
+    const details = [
+      `${formData.name.trim()} is designed for ${categoryDetails[category] || `${category.toLowerCase()} wear`}.`,
+      formData.badge.trim() ? `Featured as ${formData.badge.trim()}.` : '',
+      formData.price.trim() ? `Available for ${formData.price.trim()}.` : '',
+      'Contact us to confirm sizing and availability.',
+    ].filter(Boolean)
+
+    setFormData((prev) => ({ ...prev, description: details.join(' ') }))
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-hidden">
@@ -494,6 +564,7 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
                 type="file"
                 ref={fileInputRef}
                 accept="image/*"
+                multiple
                 onChange={handleImageUpload}
                 className="hidden"
               />
@@ -541,6 +612,41 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
                 )}
               </div>
 
+              {formData.images?.length > 0 && (
+                <div className="flex flex-wrap gap-2 mb-3">
+                  {formData.images.map((image, index) => (
+                    <div key={`${image.slice(0, 32)}-${index}`} className="relative group">
+                      <button
+                        type="button"
+                        onClick={() => setPrimaryImage(image)}
+                        className={`w-14 h-14 border-2 overflow-hidden cursor-pointer ${
+                          formData.image === image ? 'border-[#d4a017]' : 'border-[#b8860b]/30'
+                        }`}
+                        title={formData.image === image ? 'Primary image' : 'Set as primary image'}
+                      >
+                        <img src={image} alt={`Product image ${index + 1}`} className="w-full h-full object-cover" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const images = formData.images.filter((item) => item !== image)
+                          setFormData((prev) => ({
+                            ...prev,
+                            image: prev.image === image ? (images[0] || '') : prev.image,
+                            images,
+                          }))
+                        }}
+                        disabled={formData.images.length <= 1}
+                        className="absolute -top-1.5 -right-1.5 p-1 bg-black/80 text-white hover:text-red-400 disabled:hidden"
+                        aria-label={`Remove product image ${index + 1}`}
+                      >
+                        <X size={11} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               {imageError && (
                 <p className="text-xs text-red-400 mb-2">{imageError}</p>
               )}
@@ -550,7 +656,8 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
                 <input
                   type="text"
                   value={formData.image}
-                  onChange={(e) => setFormData({ ...formData, image: e.target.value })}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, image: e.target.value }))}
+                  onBlur={(e) => setPrimaryImage(e.target.value)}
                   placeholder="/collection-formal.jpg or https://... or base64"
                   className={inputCls}
                 />
@@ -563,7 +670,7 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
                   <button
                     type="button"
                     key={img.url}
-                    onClick={() => setFormData({ ...formData, image: img.url })}
+                    onClick={() => setPrimaryImage(img.url)}
                     className={`px-2 py-0.5 border transition-colors text-[10px] cursor-pointer ${
                       isDark
                         ? 'border-[#b8860b]/20 hover:border-[#b8860b]/60 text-[#d4a017] bg-[#171410]/50'
@@ -576,25 +683,83 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
               </div>
             </div>
 
-            {/* Color palette hexes */}
+            {/* Available Sizes */}
             <div>
               <label className={labelCls}>
-                Color Swatches (comma separated hex codes)
+                Available Sizes (comma separated)
               </label>
               <input
                 type="text"
-                value={formData.colors}
-                onChange={(e) => setFormData({ ...formData, colors: e.target.value })}
-                placeholder="#1a237e, #37474f, #212121"
+                value={formData.sizes}
+                onChange={(e) => setFormData({ ...formData, sizes: e.target.value })}
+                placeholder="S, M, L, XL, XXL, Custom"
                 className={inputCls}
               />
             </div>
 
+            {/* Available Colors */}
+            <div>
+              <span className={labelCls}>Available Colors</span>
+              <div className="flex items-center gap-3">
+                <label
+                  className="w-10 h-10 border border-[#b8860b]/40 overflow-hidden cursor-pointer shrink-0"
+                  title="Choose a color"
+                >
+                  <input
+                    type="color"
+                    value={newColor}
+                    onChange={(e) => setNewColor(e.target.value)}
+                    className="w-14 h-14 -m-1.5 cursor-pointer"
+                    aria-label="Choose a product color"
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={addColor}
+                  className="px-3 py-2 border border-[#b8860b]/40 text-[#d4a017] hover:bg-[#b8860b]/10 text-xs uppercase tracking-wider cursor-pointer"
+                >
+                  Add Color
+                </button>
+                <span className={`text-xs ${isDark ? 'text-neutral-500' : 'text-neutral-600'}`}>
+                  Choose and add each available color.
+                </span>
+              </div>
+              {formData.colors.length > 0 && (
+                <div className="flex flex-wrap gap-2 mt-3">
+                  {formData.colors.map((color, index) => (
+                    <button
+                      type="button"
+                      key={`${color}-${index}`}
+                      onClick={() => setFormData((prev) => ({
+                        ...prev,
+                        colors: prev.colors.filter((_, colorIndex) => colorIndex !== index),
+                      }))}
+                      className="w-8 h-8 rounded-full border-2 border-white/60 hover:border-red-400 cursor-pointer relative group"
+                      style={{ backgroundColor: color }}
+                      title={`Remove color ${color}`}
+                      aria-label={`Remove color ${color}`}
+                    >
+                      <X size={12} className="absolute inset-0 m-auto text-white opacity-0 group-hover:opacity-100 drop-shadow" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
             {/* Description */}
             <div>
-              <label className={labelCls}>
-                Description / Fabric Details
-              </label>
+              <div className="flex items-center justify-between gap-3 mb-1">
+                <label className={labelCls}>Description / Fabric Details</label>
+                <button
+                  type="button"
+                  onClick={generateDescription}
+                  disabled={!formData.name.trim()}
+                  className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-[#d4a017] hover:text-[#b8860b] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <Sparkles size={13} />
+                  Generate Description
+                </button>
+              </div>
               <textarea
                 rows={3}
                 value={formData.description}

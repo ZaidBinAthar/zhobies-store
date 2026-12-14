@@ -17,6 +17,8 @@ export const DEFAULT_PRODUCTS = [
     badge: 'Bestseller',
     colors: ['#1a237e', '#37474f', '#212121'],
     image: '/collection-formal.jpg',
+    images: ['/collection-formal.jpg'],
+    sizes: ['S', 'M', 'L', 'XL', 'XXL', 'Custom'],
     rating: 5,
     reviews: 42,
     description: 'Expertly tailored three-piece formal suit crafted from fine wool blend. Includes customized sizing options and breathable interior lining.',
@@ -30,6 +32,8 @@ export const DEFAULT_PRODUCTS = [
     badge: 'New',
     colors: ['#f5f0e8', '#37474f', '#795548'],
     image: '/collection-casual.jpg',
+    images: ['/collection-casual.jpg'],
+    sizes: ['S', 'M', 'L', 'XL', 'XXL', 'Custom'],
     rating: 5,
     reviews: 28,
     description: 'Ultra-soft fleece hoodie and jogger combo designed for everyday comfort and modern streetwear fashion.',
@@ -43,6 +47,8 @@ export const DEFAULT_PRODUCTS = [
     badge: 'Premium',
     colors: ['#1a237e', '#4a148c', '#006064'],
     image: '/collection-traditional.jpg',
+    images: ['/collection-traditional.jpg'],
+    sizes: ['S', 'M', 'L', 'XL', 'XXL', 'Custom'],
     rating: 5,
     reviews: 65,
     description: 'Intricately embroidered festive kurta made with pure cotton-silk fabric for formal events and celebrations.',
@@ -89,6 +95,8 @@ async function ensureNeonTable() {
         badge VARCHAR(50),
         colors TEXT[],
         image TEXT,
+        images TEXT[],
+        sizes TEXT[],
         rating NUMERIC(2,1) DEFAULT 5.0,
         reviews INT DEFAULT 0,
         description TEXT,
@@ -96,6 +104,8 @@ async function ensureNeonTable() {
         created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
       )
     `)
+    await sql.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS images TEXT[]')
+    await sql.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS sizes TEXT[]')
     tableChecked = true
   } catch (err) {
     console.warn('Could not verify Neon table structure:', err)
@@ -107,7 +117,7 @@ export async function fetchProducts() {
   try {
     await ensureNeonTable()
     const rows = await sql.query(
-      `SELECT id, name, category, price, badge, colors, image, rating, reviews, description, in_stock, created_at FROM products ORDER BY id ASC`
+      `SELECT id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, created_at FROM products ORDER BY id ASC`
     )
 
     if (Array.isArray(rows) && rows.length > 0) {
@@ -119,6 +129,10 @@ export async function fetchProducts() {
         badge: r.badge || '',
         colors: Array.isArray(r.colors) ? r.colors : [],
         image: r.image || '/collection-formal.jpg',
+        images: Array.isArray(r.images) && r.images.length > 0
+          ? r.images
+          : [r.image || '/collection-formal.jpg'],
+        sizes: Array.isArray(r.sizes) ? r.sizes : [],
         rating: Number(r.rating) || 5,
         reviews: Number(r.reviews) || 0,
         description: r.description || '',
@@ -143,6 +157,10 @@ export async function addProduct(productData) {
   const badge = productData.badge || ''
   const colors = Array.isArray(productData.colors) ? productData.colors : []
   const image = productData.image || '/collection-formal.jpg'
+  const images = Array.isArray(productData.images) && productData.images.length > 0
+    ? productData.images
+    : [image]
+  const sizes = Array.isArray(productData.sizes) ? productData.sizes : []
   const rating = Number(productData.rating) || 5.0
   const reviews = Number(productData.reviews) || 0
   const description = productData.description || ''
@@ -150,10 +168,10 @@ export async function addProduct(productData) {
 
   try {
     const rows = await sql.query(
-      `INSERT INTO products (name, category, price, badge, colors, image, rating, reviews, description, in_stock)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-       RETURNING id, name, category, price, badge, colors, image, rating, reviews, description, in_stock, created_at`,
-      [name, category, price, badge, colors, image, rating, reviews, description, inStock]
+      `INSERT INTO products (name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+       RETURNING id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, created_at`,
+      [name, category, price, badge, colors, image, images, sizes, rating, reviews, description, inStock]
     )
 
     if (rows && rows.length > 0) {
@@ -166,6 +184,10 @@ export async function addProduct(productData) {
         badge: saved.badge || '',
         colors: Array.isArray(saved.colors) ? saved.colors : [],
         image: saved.image || '/collection-formal.jpg',
+        images: Array.isArray(saved.images) && saved.images.length > 0
+          ? saved.images
+          : [saved.image || '/collection-formal.jpg'],
+        sizes: Array.isArray(saved.sizes) ? saved.sizes : [],
         rating: Number(saved.rating) || 5,
         reviews: Number(saved.reviews) || 0,
         description: saved.description || '',
@@ -200,14 +222,18 @@ export async function updateProduct(id, updatedFields) {
 
     const colors = Array.isArray(merged.colors) ? merged.colors : []
     const image = merged.image || '/collection-formal.jpg'
+    const images = Array.isArray(merged.images) && merged.images.length > 0
+      ? merged.images
+      : [image]
+    const sizes = Array.isArray(merged.sizes) ? merged.sizes : []
     const rating = Number(merged.rating) || 5.0
     const reviews = Number(merged.reviews) || 0
     const inStock = merged.inStock !== false
 
     await sql.query(
       `UPDATE products
-       SET name = $1, category = $2, price = $3, badge = $4, colors = $5, image = $6, rating = $7, reviews = $8, description = $9, in_stock = $10
-       WHERE id = $11`,
+       SET name = $1, category = $2, price = $3, badge = $4, colors = $5, image = $6, images = $7, sizes = $8, rating = $9, reviews = $10, description = $11, in_stock = $12
+       WHERE id = $13`,
       [
         merged.name,
         merged.category,
@@ -215,6 +241,8 @@ export async function updateProduct(id, updatedFields) {
         merged.badge || '',
         colors,
         image,
+        images,
+        sizes,
         rating,
         reviews,
         merged.description || '',
