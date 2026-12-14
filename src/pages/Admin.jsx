@@ -1961,7 +1961,7 @@ export default function Admin() {
                       onChange={(e) =>
                         setCompanySettings((prev) => ({ ...prev, email: e.target.value }))
                       }
-                      placeholder="binafzalwears@gmail.com"
+                      placeholder="binafzalclothes@gmail.com"
                       className={`w-full border px-3.5 py-2.5 text-xs transition-all focus:outline-none rounded-none ${
                         isDark
                           ? 'bg-[#171410] border-[#b8860b]/20 focus:border-[#d4a017] text-white placeholder-neutral-600'
@@ -1981,7 +1981,7 @@ export default function Admin() {
                       onChange={(e) =>
                         setCompanySettings((prev) => ({ ...prev, phone: e.target.value }))
                       }
-                      placeholder="+92 300 1234567"
+                      placeholder="+92 324 7201988"
                       className={`w-full border px-3.5 py-2.5 text-xs transition-all focus:outline-none rounded-none ${
                         isDark
                           ? 'bg-[#171410] border-[#b8860b]/20 focus:border-[#d4a017] text-white placeholder-neutral-600'
@@ -2001,7 +2001,7 @@ export default function Admin() {
                       onChange={(e) =>
                         setCompanySettings((prev) => ({ ...prev, address: e.target.value }))
                       }
-                      placeholder="Commercial Market, Lahore, Pakistan"
+                      placeholder="Millat Town, Faisalabad, Pakistan"
                       className={`w-full border px-3.5 py-2.5 text-xs transition-all focus:outline-none rounded-none ${
                         isDark
                           ? 'bg-[#171410] border-[#b8860b]/20 focus:border-[#d4a017] text-white placeholder-neutral-600'

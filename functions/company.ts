@@ -61,9 +61,9 @@ export default async function companyHandler(req: Request): Promise<Response> {
           name: "BinAfzal Wears",
           tagline: "Premium Clothing & Tailoring",
           logo_url: "",
-          phone: "+92 300 1234567",
-          email: "binafzalwears@gmail.com",
-          address: "Commercial Market, Lahore, Pakistan",
+          phone: "+92 324 7201988",
+          email: "binafzalclothes@gmail.com",
+          address: "Millat Town, Faisalabad, Pakistan",
           description: "Premium clothing for every occasion — crafted with passion, delivered with care."
         }
       });

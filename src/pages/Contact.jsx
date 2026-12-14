@@ -4,6 +4,7 @@ import PageHeader from '../components/PageHeader'
 import { useTheme } from '../hooks/useTheme'
 import { useCompany } from '../hooks/useCompany'
 import { API_CONFIG } from '../config/api'
+import { BUSINESS_CONTACT } from '../utils/businessContact'
 import {
   MessageCircle,
   Mail,
@@ -20,9 +21,8 @@ import {
   Scissors
 } from 'lucide-react'
 
-const WHATSAPP_PRIMARY = '923247201988'
-const WHATSAPP_SECONDARY = '923256232379'
-const EMAIL_PRIMARY = 'zaid.athar.2009@gmail.com'
+const WHATSAPP_PRIMARY = BUSINESS_CONTACT.phoneDigits
+const EMAIL_PRIMARY = BUSINESS_CONTACT.email
 
 const garmentOptions = [
   'Bespoke 2-Piece / 3-Piece Suit',
@@ -184,14 +184,6 @@ export default function Contact() {
               >
                 +92 324 7201988 (Primary)
               </a>
-              <a
-                href={`https://wa.me/${WHATSAPP_SECONDARY}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block text-xs font-semibold text-[#25D366] hover:underline"
-              >
-                +92 325 6232379 (Support)
-              </a>
             </div>
           </div>
 
@@ -251,7 +243,7 @@ export default function Contact() {
               Textile Capital of Pakistan. Private fitting suites & master pattern cutters.
             </p>
             <p className={`text-xs font-semibold ${isDark ? 'text-neutral-200' : 'text-neutral-800'}`}>
-              Faisalabad & Lahore, Pakistan
+              {BUSINESS_CONTACT.address}
             </p>
             <span className="block text-[11px] text-neutral-500 mt-1">
               Worldwide Doorstep Delivery

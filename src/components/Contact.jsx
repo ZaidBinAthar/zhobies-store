@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { useTheme } from '../hooks/useTheme'
-import { Send, Mail, MessageCircle, CheckCircle, Loader2, MapPin, Code2 } from 'lucide-react'
+import { Send, Mail, MessageCircle, CheckCircle, Loader2, MapPin, Code2, Music2 } from 'lucide-react'
+import { BUSINESS_CONTACT, BUSINESS_SOCIAL_LINKS } from '../utils/businessContact'
 
 const InstagramIcon = ({ size = 16 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
@@ -16,7 +17,7 @@ const FacebookIcon = ({ size = 16 }) => (
 )
 import { API_CONFIG } from '../config/api'
 
-const WHATSAPP_NUMBER = '923247201988'
+const WHATSAPP_NUMBER = BUSINESS_CONTACT.phoneDigits
 
 const orderTypes = [
   'Formal Suit / Blazer',
@@ -237,23 +238,30 @@ export default function Contact() {
                   {
                     icon: Mail,
                     label: 'Email',
-                    value: 'zohaibafzal4566@gmail.com',
-                    href: 'mailto:zohaibafzal4566@gmail.com?subject=Clothing%20Order%20Enquiry',
+                    value: BUSINESS_CONTACT.email,
+                    href: `mailto:${BUSINESS_CONTACT.email}?subject=Clothing%20Order%20Enquiry`,
                     color: 'hover:text-[#d4a017] hover:border-[#b8860b]/30',
                   },
                   {
                     icon: InstagramIcon,
                     label: 'Instagram',
-                    value: '@binafzalwears',
-                    href: 'https://www.instagram.com/zaidiprox/',
+                    value: '@binafzal786',
+                    href: BUSINESS_SOCIAL_LINKS.find((social) => social.label === 'Instagram').href,
                     color: 'hover:text-pink-400 hover:border-pink-400/30',
                   },
                   {
                     icon: FacebookIcon,
                     label: 'Facebook',
                     value: 'BinAfzal Wears',
-                    href: 'https://www.facebook.com/zaidiprox',
+                    href: BUSINESS_SOCIAL_LINKS.find((social) => social.label === 'Facebook').href,
                     color: 'hover:text-blue-400 hover:border-blue-400/30',
+                  },
+                  {
+                    icon: Music2,
+                    label: 'TikTok',
+                    value: '@zohaibafzal880',
+                    href: BUSINESS_SOCIAL_LINKS.find((social) => social.label === 'TikTok').href,
+                    color: 'hover:text-white hover:border-neutral-400/30',
                   },
                 ].map((link) => (
                   <a
@@ -285,7 +293,7 @@ export default function Contact() {
                 <MapPin size={16} className="text-[#b8860b] mt-0.5 shrink-0" />
                 <div>
                   <p className={`text-sm ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}>
-                    Faisalabad, Punjab, Pakistan
+                    {BUSINESS_CONTACT.address}
                   </p>
                   <p className="text-neutral-500 text-xs mt-1">
                     Delivery available nationwide

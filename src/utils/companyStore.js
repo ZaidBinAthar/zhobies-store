@@ -1,4 +1,5 @@
 import { neon } from '@neondatabase/serverless'
+import { BUSINESS_CONTACT } from './businessContact'
 
 const NEON_CONNECTION_STRING =
   import.meta.env.VITE_NEON_DATABASE_URL ||
@@ -14,9 +15,9 @@ export const DEFAULT_COMPANY = {
   name: 'BinAfzal Wears',
   tagline: 'Premium Clothing & Tailoring',
   logoUrl: '',
-  phone: '+92 300 1234567',
-  email: 'binafzalwears@gmail.com',
-  address: 'Commercial Market, Lahore, Pakistan',
+  phone: BUSINESS_CONTACT.phone,
+  email: BUSINESS_CONTACT.email,
+  address: BUSINESS_CONTACT.address,
   description: 'Premium clothing for every occasion — crafted with passion, delivered with care. Elevating modern fashion, one garment at a time.'
 }
 
@@ -31,18 +32,43 @@ const LEGACY_NAMES = [
   'Zohaibies Wear'
 ]
 
+function normalizeLegacyCompanyContact(company) {
+  const legacyPhones = ['+92 300 1234567', '+92 325 6232379']
+  const legacyEmails = [
+    'binafzalwears@gmail.com',
+    'zaid.athar.2009@gmail.com',
+    'zohaibafzal4566@gmail.com',
+    'zhobieswear@gmail.com',
+  ]
+  const legacyAddresses = [
+    'Commercial Market, Lahore, Pakistan',
+    'Faisalabad & Lahore, Pakistan',
+    'Faisalabad, Punjab, Pakistan',
+  ]
+
+  return {
+    ...company,
+    phone: legacyPhones.includes(company.phone) ? BUSINESS_CONTACT.phone : company.phone,
+    email: legacyEmails.includes(company.email) ? BUSINESS_CONTACT.email : company.email,
+    address: legacyAddresses.includes(company.address) ? BUSINESS_CONTACT.address : company.address,
+  }
+}
+
 export function getLocalCompany() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
       if (parsed && parsed.name) {
-        if (LEGACY_NAMES.includes(parsed.name)) {
-          parsed.name = 'BinAfzal Wears'
-          if (parsed.email === 'zhobieswear@gmail.com') parsed.email = 'binafzalwears@gmail.com'
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed))
+        const normalized = normalizeLegacyCompanyContact({
+          ...DEFAULT_COMPANY,
+          ...parsed,
+          name: LEGACY_NAMES.includes(parsed.name) ? 'BinAfzal Wears' : parsed.name,
+        })
+        if (JSON.stringify(parsed) !== JSON.stringify(normalized)) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized))
         }
-        return { ...DEFAULT_COMPANY, ...parsed }
+        return normalized
       }
     }
   } catch (e) {
@@ -104,14 +130,15 @@ export async function fetchCompany(companyId = DEFAULT_COMPANY_ID) {
         name: normalizedName,
         tagline: row.tagline || '',
         logoUrl: row.logo_url || '',
-        phone: row.phone || '',
-        email: row.email === 'zhobieswear@gmail.com' ? 'binafzalwears@gmail.com' : (row.email || ''),
-        address: row.address || '',
+        phone: row.phone || DEFAULT_COMPANY.phone,
+        email: row.email || DEFAULT_COMPANY.email,
+        address: row.address || DEFAULT_COMPANY.address,
         description: row.description || '',
         updatedAt: row.updated_at
       }
-      saveLocalCompany(companyData)
-      return companyData
+      const normalizedCompany = normalizeLegacyCompanyContact(companyData)
+      saveLocalCompany(normalizedCompany)
+      return normalizedCompany
     } else {
       // If no row exists yet for this companyId, insert default row
       try {

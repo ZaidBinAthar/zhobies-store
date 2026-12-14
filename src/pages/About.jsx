@@ -3,12 +3,19 @@ import { Link } from 'react-router-dom'
 import {
   Scissors, Gem, ShieldCheck, HeartHandshake,
   Award, Star, Sparkles, Check, ArrowRight, Clock,
-  MapPin, Quote
+  MapPin, Quote, Music2, Mail, Phone, RotateCw
 } from 'lucide-react'
 import { useTheme } from '../hooks/useTheme'
 import { useCompany } from '../hooks/useCompany'
 import PageHeader from '../components/PageHeader'
 import Technologies from '../components/Technologies'
+import { BUSINESS_CONTACT, BUSINESS_SOCIAL_LINKS } from '../utils/businessContact'
+
+const socialIcons = {
+  Instagram: ArrowRight,
+  Facebook: ArrowRight,
+  TikTok: Music2,
+}
 
 const sizeGuideData = [
   { size: 'S', chest: '36"', waist: '30"', shoulder: '17.5"', length: '28"', sleeve: '24"' },
@@ -46,6 +53,7 @@ export default function About() {
   const { theme } = useTheme()
   const { company } = useCompany()
   const [unit, setUnit] = useState('inches') // 'inches' or 'cm'
+  const [isCardFlipped, setIsCardFlipped] = useState(false)
   const isDark = theme === 'dark'
 
   const companyName = company?.name || 'BinAfzal Wears'
@@ -127,6 +135,179 @@ export default function About() {
             </div>
           </div>
         </div>
+
+        {/* Digital contact card */}
+        <section aria-labelledby="digital-contact-title" className="max-w-6xl mx-auto mb-24">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 mb-7">
+            <div>
+              <span className="text-[#b8860b] text-[10px] uppercase tracking-[0.3em] font-semibold">
+                Digital Identity
+              </span>
+              <h2
+                id="digital-contact-title"
+                className={`font-sans text-3xl sm:text-4xl font-bold tracking-tight mt-1 ${
+                  isDark ? 'text-white' : 'text-neutral-900'
+                }`}
+              >
+                One card. <span className="text-[#d4a017]">All my links.</span>
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsCardFlipped((flipped) => !flipped)}
+              aria-pressed={isCardFlipped}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#b8860b]/40 bg-[#b8860b]/10 text-[#d4a017] text-xs font-semibold hover:bg-[#b8860b]/20 transition-colors cursor-pointer"
+            >
+              <RotateCw size={15} />
+              {isCardFlipped ? 'Show front' : 'Flip card'}
+            </button>
+          </div>
+
+          <div style={{ perspective: '1400px' }}>
+            <div
+              className="relative min-h-[420px]"
+              style={{
+                transformStyle: 'preserve-3d',
+                transform: isCardFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+                transition: 'transform 900ms cubic-bezier(0.2, 0.75, 0.25, 1)',
+                willChange: 'transform',
+              }}
+            >
+              {/* Front of the card */}
+              <div
+                className="absolute inset-0 min-h-[420px] overflow-hidden rounded-[28px] border border-[#b8860b]/35 p-6 sm:p-9 text-white shadow-2xl flex flex-col"
+                style={{
+                  backfaceVisibility: 'hidden',
+                  WebkitBackfaceVisibility: 'hidden',
+                  backgroundImage: 'radial-gradient(circle at 85% 12%, rgba(184, 134, 11, 0.18), transparent 32%), radial-gradient(rgba(212, 160, 23, 0.09) 1px, transparent 1px), linear-gradient(135deg, #120f0c, #0d0b09 58%, #171410)',
+                  backgroundSize: 'auto, 18px 18px, auto',
+                }}
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-lg border border-[#b8860b]/50 text-[#d4a017] flex items-center justify-center font-bold">
+                      B
+                    </div>
+                    <span className="text-[11px] uppercase tracking-[0.18em] text-neutral-300">
+                      BinAfzal <strong className="text-white">Wears</strong>
+                    </span>
+                  </div>
+                  <span className="px-3 py-1.5 rounded-full border border-[#b8860b]/35 bg-[#b8860b]/10 text-[10px] uppercase tracking-wider text-[#d4a017]">
+                    Digital ID
+                  </span>
+                </div>
+
+                <div className="flex-1 grid md:grid-cols-[170px_1fr] items-center gap-7 sm:gap-10 py-8">
+                  <div className="w-32 h-36 sm:w-36 sm:h-40 rounded-[26px] border border-[#b8860b]/45 bg-gradient-to-br from-[#b8860b]/30 via-[#171410] to-[#0d0b09] flex items-center justify-center shadow-[0_0_45px_rgba(184,134,11,0.18)]">
+                    <span className="font-sans text-4xl font-bold tracking-tight text-white">ZA</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase tracking-[0.25em] text-[#d4a017] font-semibold">
+                      Founder · BinAfzal Wears
+                    </span>
+                    <h3 className="font-sans text-4xl sm:text-5xl font-bold tracking-tight mt-2">
+                      Zohaib Afzal
+                    </h3>
+                    <p className="text-sm sm:text-base text-neutral-300 mt-3">
+                      Bringing personal style and thoughtful tailoring together.
+                    </p>
+                    <div className="flex flex-wrap gap-2 mt-5">
+                      {['Apparel', 'Bespoke tailoring', 'Faisalabad'].map((tag) => (
+                        <span
+                          key={tag}
+                          className="px-3 py-1.5 rounded-full border border-[#b8860b]/30 bg-[#b8860b]/10 text-[10px] text-[#e8c547]"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="border-t border-[#b8860b]/25 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <span className="block text-[9px] uppercase tracking-[0.2em] text-[#d4a017]/70">
+                      Email
+                    </span>
+                    <span className="text-xs text-neutral-200">{BUSINESS_CONTACT.email}</span>
+                  </div>
+                  <span className="text-[10px] text-neutral-400">
+                    {BUSINESS_CONTACT.address}
+                  </span>
+                </div>
+              </div>
+
+              {/* Back of the card */}
+              <div
+                className="absolute inset-0 min-h-[420px] overflow-hidden rounded-[28px] border border-[#b8860b]/35 p-6 sm:p-9 text-white shadow-2xl flex flex-col"
+                style={{
+                  transform: 'rotateY(180deg)',
+                  backfaceVisibility: 'hidden',
+                  WebkitBackfaceVisibility: 'hidden',
+                  backgroundImage: 'radial-gradient(circle at 15% 90%, rgba(184, 134, 11, 0.18), transparent 34%), radial-gradient(rgba(212, 160, 23, 0.09) 1px, transparent 1px), linear-gradient(135deg, #120f0c, #0d0b09 58%, #171410)',
+                  backgroundSize: 'auto, 18px 18px, auto',
+                }}
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-[11px] uppercase tracking-[0.18em] text-neutral-300">
+                    Zohaib Afzal · Contact
+                  </span>
+                  <span className="px-3 py-1.5 rounded-full border border-[#b8860b]/35 bg-[#b8860b]/10 text-[10px] uppercase tracking-wider text-[#d4a017]">
+                    Back of card
+                  </span>
+                </div>
+
+                <div className="flex-1 flex flex-col justify-center py-7">
+                  <h3 className="font-sans text-2xl sm:text-3xl font-bold mb-5">
+                    Connect with me
+                  </h3>
+                  <div className="grid sm:grid-cols-2 gap-3 mb-5">
+                    <a
+                      href={`tel:+${BUSINESS_CONTACT.phoneDigits}`}
+                      className="flex items-center gap-3 p-3.5 rounded-xl border border-[#b8860b]/25 bg-white/[0.04] text-neutral-200 hover:border-[#d4a017]/60 transition-colors"
+                    >
+                      <Phone size={17} className="text-[#d4a017] shrink-0" />
+                      <span className="text-sm">{BUSINESS_CONTACT.phone}</span>
+                    </a>
+                    <a
+                      href={`mailto:${BUSINESS_CONTACT.email}`}
+                      className="flex items-center gap-3 p-3.5 rounded-xl border border-[#b8860b]/25 bg-white/[0.04] text-neutral-200 hover:border-[#d4a017]/60 transition-colors"
+                    >
+                      <Mail size={17} className="text-[#d4a017] shrink-0" />
+                      <span className="text-sm break-all">{BUSINESS_CONTACT.email}</span>
+                    </a>
+                    <div className="sm:col-span-2 flex items-center gap-3 p-3.5 rounded-xl border border-[#b8860b]/25 bg-white/[0.04] text-neutral-200">
+                      <MapPin size={17} className="text-[#d4a017] shrink-0" />
+                      <span className="text-sm">{BUSINESS_CONTACT.address}</span>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {BUSINESS_SOCIAL_LINKS.map((social) => {
+                      const Icon = socialIcons[social.label]
+                      return (
+                        <a
+                          key={social.label}
+                          href={social.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#b8860b]/30 bg-[#b8860b]/10 text-xs font-medium text-[#e8c547] hover:bg-[#b8860b]/20 transition-colors"
+                        >
+                          <Icon size={14} />
+                          {social.label}
+                        </a>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                <div className="border-t border-[#b8860b]/25 pt-4 flex items-center justify-between gap-3 text-[10px] text-neutral-400">
+                  <span>Millat Town, Faisalabad</span>
+                  <span>BinAfzal Wears</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* ── 2. Craftsmanship Pillars ── */}
         <div className="mb-24">
