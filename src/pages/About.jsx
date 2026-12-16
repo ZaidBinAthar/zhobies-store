@@ -10,6 +10,7 @@ import { useCompany } from '../hooks/useCompany'
 import PageHeader from '../components/PageHeader'
 import Technologies from '../components/Technologies'
 import { BUSINESS_CONTACT, BUSINESS_SOCIAL_LINKS } from '../utils/businessContact'
+import sirZohaibImg from '../public/Sir Zohaib.jpeg'
 
 const socialIcons = {
   Instagram: ArrowRight,
@@ -208,12 +209,16 @@ export default function About() {
                 </div>
 
                 <div className="flex-1 grid md:grid-cols-[170px_1fr] items-center gap-7 sm:gap-10 py-8">
-                  <div className={`w-32 h-36 sm:w-36 sm:h-40 rounded-[26px] border border-[#b8860b]/45 flex items-center justify-center shadow-[0_0_45px_rgba(184,134,11,0.18)] ${
+                  <div className={`w-32 h-36 sm:w-36 sm:h-40 rounded-[26px] overflow-hidden border border-[#b8860b]/45 flex items-center justify-center shadow-[0_0_45px_rgba(184,134,11,0.18)] ${
                     isDark
                       ? 'bg-gradient-to-br from-[#b8860b]/30 via-[#171410] to-[#0d0b09]'
                       : 'bg-gradient-to-br from-[#b8860b]/20 via-white to-[#f7f1e4]'
                   }`}>
-                    <span className={`font-sans text-4xl font-bold tracking-tight ${isDark ? 'text-white' : 'text-[#8b6508]'}`}>ZA</span>
+                    <img
+                      src={sirZohaibImg}
+                      alt="Zohaib Afzal"
+                      className="w-full h-full object-cover"
+                    />
                   </div>
                   <div>
                     <span className={`text-[10px] uppercase tracking-[0.25em] font-semibold ${
