@@ -8,7 +8,7 @@ import {
   Package,
 } from 'lucide-react'
 import { useTheme } from '../hooks/useTheme'
-import { fetchProducts, getLocalProducts } from '../utils/productsStore'
+import { fetchProducts, getLocalProducts, getCachedProductsAsync } from '../utils/productsStore'
 import ProductImage from '../components/ProductImage'
 import { getReviewsSummary } from '../utils/reviewsStore'
 import PageHeader from '../components/PageHeader'
@@ -48,15 +48,22 @@ export default function Products() {
   }, [searchParams])
 
   useEffect(() => {
+    let active = true
+    getCachedProductsAsync().then((cached) => {
+      if (active && cached && cached.length > 0) {
+        setProducts(cached)
+      }
+    })
     fetchProducts()
       .then((data) => {
-        if (data && data.length > 0) setProducts(data)
+        if (active && data && data.length > 0) setProducts(data)
       })
 
     const onUpdate = () => setProducts(getLocalProducts())
     window.addEventListener('products_updated', onUpdate)
     window.addEventListener('reviews_updated', onUpdate)
     return () => {
+      active = false
       window.removeEventListener('products_updated', onUpdate)
       window.removeEventListener('reviews_updated', onUpdate)
     }

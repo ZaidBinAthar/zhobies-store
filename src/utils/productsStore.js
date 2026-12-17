@@ -58,8 +58,61 @@ export const DEFAULT_PRODUCTS = [
 
 const STORAGE_KEY = 'binafzal_store_products_cache'
 const LEGACY_STORAGE_KEY = 'zohaibies_store_products_cache'
+const IDB_NAME = 'binafzal_store_db'
+const IDB_STORE = 'products_cache'
 
 let memoryProductsCache = null
+
+function openProductsDB() {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') return reject(new Error('No IndexedDB'))
+    const req = indexedDB.open(IDB_NAME, 1)
+    req.onupgradeneeded = () => {
+      const db = req.result
+      if (!db.objectStoreNames.contains(IDB_STORE)) {
+        db.createObjectStore(IDB_STORE)
+      }
+    }
+    req.onsuccess = () => resolve(req.result)
+    req.onerror = () => reject(req.error)
+  })
+}
+
+export async function getCachedProductsAsync() {
+  if (Array.isArray(memoryProductsCache) && memoryProductsCache.length > 0) {
+    return memoryProductsCache
+  }
+  try {
+    const db = await openProductsDB()
+    const cached = await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readonly')
+      const req = tx.objectStore(IDB_STORE).get('all')
+      req.onsuccess = () => resolve(req.result)
+      req.onerror = () => reject(req.error)
+    })
+    if (Array.isArray(cached) && cached.length > 0) {
+      memoryProductsCache = cached
+      return cached
+    }
+  } catch {
+    // Fall back to localStorage
+  }
+  return getLocalProducts()
+}
+
+async function saveIndexedDBProducts(products) {
+  try {
+    const db = await openProductsDB()
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite')
+      tx.objectStore(IDB_STORE).put(products, 'all')
+      tx.oncomplete = () => resolve()
+      tx.onerror = () => reject(tx.error)
+    })
+  } catch {
+    // Ignore IndexedDB errors
+  }
+}
 
 export function getLocalProducts() {
   if (Array.isArray(memoryProductsCache) && memoryProductsCache.length > 0) {
@@ -82,6 +135,7 @@ export function getLocalProducts() {
 
 export function saveLocalProducts(products) {
   memoryProductsCache = products
+  saveIndexedDBProducts(products)
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(products))
   } catch {
@@ -139,7 +193,6 @@ export async function fetchProducts() {
   if (inflightFetch) return inflightFetch
   inflightFetch = (async () => {
     try {
-      await ensureNeonTable()
       const rows = await sql.query(
         `SELECT id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, created_at FROM products ORDER BY id ASC`
       )
