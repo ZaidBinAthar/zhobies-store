@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Loader2 } from 'lucide-react'
 
 export default function ProductImage({
@@ -11,10 +11,15 @@ export default function ProductImage({
 }) {
   const [loaded, setLoaded] = useState(false)
   const [errored, setErrored] = useState(false)
+  const imgRef = useRef(null)
 
   useEffect(() => {
-    setLoaded(false)
     setErrored(false)
+    if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth > 0) {
+      setLoaded(true)
+    } else {
+      setLoaded(false)
+    }
   }, [src])
 
   const effectiveSrc = errored ? fallback : src
@@ -31,6 +36,7 @@ export default function ProductImage({
       )}
       {effectiveSrc && (
         <img
+          ref={imgRef}
           src={effectiveSrc}
           alt={alt}
           loading={loading}

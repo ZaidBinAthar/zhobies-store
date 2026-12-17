@@ -410,7 +410,7 @@ export default function Products() {
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {displayProducts.map((p) => {
+            {displayProducts.map((p, idx) => {
               const revSummary = getReviewsSummary(p.id)
               return (
                 <div
@@ -430,8 +430,9 @@ export default function Products() {
                       className="relative block w-full h-72 overflow-hidden bg-neutral-950 p-0 text-left cursor-pointer"
                     >
                       <ProductImage
-                        src={p.image || '/collection-formal.jpg'}
+                        src={p.image}
                         alt={p.name}
+                        loading={idx < 3 ? 'eager' : 'lazy'}
                         className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
                       />
 
