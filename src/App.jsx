@@ -9,7 +9,6 @@ import FloatingContact from './components/FloatingContact'
 
 // Multi-Page Views
 import Home from './pages/Home'
-import Collections from './pages/Collections'
 import Products from './pages/Products'
 import ProductDetails from './pages/ProductDetails'
 import About from './pages/About'
@@ -31,7 +30,6 @@ function HashRedirect() {
 
       const routeMap = {
         admin: '/admin',
-        collections: '/collections',
         products: '/products',
         about: '/about',
         contact: '/contact',
@@ -104,7 +102,6 @@ export default function App() {
             <Route element={<StoreLayout />}>
               <Route path="/" element={<Navigate to="/home" replace />} />
               <Route path="/home" element={<Home />} />
-              <Route path="/collections" element={<Collections />} />
               <Route path="/products" element={<Products />} />
               <Route path="/products/:productId" element={<ProductDetails />} />
               <Route path="/about" element={<About />} />

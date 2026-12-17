@@ -6,7 +6,6 @@ import { BUSINESS_CONTACT, BUSINESS_SOCIAL_LINKS } from '../utils/businessContac
 
 const footerLinks = [
   { name: 'Home', path: '/home' },
-  { name: 'Collections', path: '/collections' },
   { name: 'Products', path: '/products' },
   { name: 'About Us', path: '/about' },
   { name: 'Contact', path: '/contact' },

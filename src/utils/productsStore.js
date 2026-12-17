@@ -89,7 +89,7 @@ export function saveLocalProducts(products) {
     try {
       const lightweight = products.map((p) => ({
         ...p,
-        image: typeof p.image === 'string' && p.image.startsWith('data:') ? '/collection-formal.jpg' : p.image,
+        image: typeof p.image === 'string' && p.image.startsWith('data:') ? '' : p.image,
         images: Array.isArray(p.images)
           ? p.images.filter((img) => typeof img === 'string' && !img.startsWith('data:'))
           : [],

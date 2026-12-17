@@ -19,7 +19,6 @@ import SmartSearchModal from './SmartSearchModal'
 
 const navLinks = [
   { name: 'Home', path: '/home' },
-  { name: 'Collections', path: '/collections' },
   { name: 'Products', path: '/products' },
   { name: 'About', path: '/about' },
   { name: 'Contact', path: '/contact' },

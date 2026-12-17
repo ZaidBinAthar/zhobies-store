@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { useTheme } from '../hooks/useTheme'
 import { fetchProducts, getLocalProducts } from '../utils/productsStore'
+import ProductImage from '../components/ProductImage'
 import { getReviewsSummary } from '../utils/reviewsStore'
 import PageHeader from '../components/PageHeader'
 
@@ -428,13 +429,10 @@ export default function Products() {
                       aria-label={`View details for ${p.name}`}
                       className="relative block w-full h-72 overflow-hidden bg-neutral-950 p-0 text-left cursor-pointer"
                     >
-                      <img
+                      <ProductImage
                         src={p.image || '/collection-formal.jpg'}
                         alt={p.name}
                         className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                        onError={(e) => {
-                          e.currentTarget.src = '/collection-formal.jpg'
-                        }}
                       />
 
                       <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">

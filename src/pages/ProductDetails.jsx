@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Check, MessageCircle, Package, Star } from 'lucide-react'
 import { useTheme } from '../hooks/useTheme'
 import { fetchProducts, getLocalProducts } from '../utils/productsStore'
+import ProductImage from '../components/ProductImage'
 import { getReviewsSummary } from '../utils/reviewsStore'
 import PageHeader from '../components/PageHeader'
 import ImageZoomViewer from '../components/ImageZoomViewer'
@@ -185,7 +186,7 @@ export default function ProductDetails() {
                           : 'border-[#b8860b]/25 hover:border-[#b8860b]/70'
                       }`}
                     >
-                      <img src={image} alt={`${product.name} view ${index + 1}`} className="w-full h-full object-cover" />
+                      <ProductImage src={image} alt={`${product.name} view ${index + 1}`} className="w-full h-full object-cover" />
                     </button>
                   ))}
                 </div>
