@@ -6,7 +6,7 @@ const NEON_CONNECTION_STRING =
   "postgresql://neondb_owner:npg_2hZz7JxsHWrS@ep-hidden-frog-azmbsupu-pooler.c-3.ap-southeast-1.aws.neon.tech/neondb?sslmode=require"
 
 // Initialize serverless neon client directly for client-side universal syncing
-const sql = neon(NEON_CONNECTION_STRING)
+const sql = neon(NEON_CONNECTION_STRING, { disableWarningInBrowsers: true })
 
 export const DEFAULT_PRODUCTS = [
   {
@@ -59,26 +59,47 @@ export const DEFAULT_PRODUCTS = [
 const STORAGE_KEY = 'binafzal_store_products_cache'
 const LEGACY_STORAGE_KEY = 'zohaibies_store_products_cache'
 
+let memoryProductsCache = null
+
 export function getLocalProducts() {
+  if (Array.isArray(memoryProductsCache) && memoryProductsCache.length > 0) {
+    return memoryProductsCache
+  }
   try {
     const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        memoryProductsCache = parsed
+        return parsed
+      }
     }
   } catch (e) {
-    console.error('Error reading cached products', e)
+    console.warn('Error reading cached products', e)
   }
   return DEFAULT_PRODUCTS
 }
 
 export function saveLocalProducts(products) {
+  memoryProductsCache = products
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(products))
-    window.dispatchEvent(new Event('products_updated'))
-  } catch (e) {
-    console.error('Error caching products', e)
+  } catch {
+    // QuotaExceededError: strip large base64 data URLs and retry lightweight cache
+    try {
+      const lightweight = products.map((p) => ({
+        ...p,
+        image: typeof p.image === 'string' && p.image.startsWith('data:') ? '/collection-formal.jpg' : p.image,
+        images: Array.isArray(p.images)
+          ? p.images.filter((img) => typeof img === 'string' && !img.startsWith('data:'))
+          : [],
+      }))
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(lightweight))
+    } catch {
+      // In-memory cache still holds the full products for this session
+    }
   }
+  window.dispatchEvent(new Event('products_updated'))
 }
 
 // Ensure the products table exists in Neon
@@ -112,40 +133,47 @@ async function ensureNeonTable() {
   }
 }
 
-// 1. UNIVERSAL FETCH: Fetches directly from Neon PostgreSQL
+// 1. UNIVERSAL FETCH: Fetches directly from Neon PostgreSQL (deduplicates concurrent calls)
+let inflightFetch = null
 export async function fetchProducts() {
-  try {
-    await ensureNeonTable()
-    const rows = await sql.query(
-      `SELECT id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, created_at FROM products ORDER BY id ASC`
-    )
+  if (inflightFetch) return inflightFetch
+  inflightFetch = (async () => {
+    try {
+      await ensureNeonTable()
+      const rows = await sql.query(
+        `SELECT id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, created_at FROM products ORDER BY id ASC`
+      )
 
-    if (Array.isArray(rows) && rows.length > 0) {
-      const formatted = rows.map((r) => ({
-        id: r.id,
-        name: r.name,
-        category: r.category,
-        price: r.price,
-        badge: r.badge || '',
-        colors: Array.isArray(r.colors) ? r.colors : [],
-        image: r.image || '/collection-formal.jpg',
-        images: Array.isArray(r.images) && r.images.length > 0
-          ? r.images
-          : [r.image || '/collection-formal.jpg'],
-        sizes: Array.isArray(r.sizes) ? r.sizes : [],
-        rating: Number(r.rating) || 5,
-        reviews: Number(r.reviews) || 0,
-        description: r.description || '',
-        inStock: r.in_stock !== false,
-        createdAt: r.created_at,
-      }))
-      saveLocalProducts(formatted)
-      return formatted
+      if (Array.isArray(rows) && rows.length > 0) {
+        const formatted = rows.map((r) => ({
+          id: r.id,
+          name: r.name,
+          category: r.category,
+          price: r.price,
+          badge: r.badge || '',
+          colors: Array.isArray(r.colors) ? r.colors : [],
+          image: r.image || '/collection-formal.jpg',
+          images: Array.isArray(r.images) && r.images.length > 0
+            ? r.images
+            : [r.image || '/collection-formal.jpg'],
+          sizes: Array.isArray(r.sizes) ? r.sizes : [],
+          rating: Number(r.rating) || 5,
+          reviews: Number(r.reviews) || 0,
+          description: r.description || '',
+          inStock: r.in_stock !== false,
+          createdAt: r.created_at,
+        }))
+        saveLocalProducts(formatted)
+        return formatted
+      }
+    } catch (err) {
+      console.warn('Neon direct query failed, falling back to local cache:', err)
+    } finally {
+      inflightFetch = null
     }
-  } catch (err) {
-    console.warn('Neon direct query failed, falling back to local cache:', err)
-  }
-  return getLocalProducts()
+    return getLocalProducts()
+  })()
+  return inflightFetch
 }
 
 // 2. UNIVERSAL ADD: Inserts directly into Neon PostgreSQL

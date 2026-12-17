@@ -6,7 +6,7 @@ const NEON_CONNECTION_STRING =
   import.meta.env.DATABASE_URL ||
   "postgresql://neondb_owner:npg_2hZz7JxsHWrS@ep-hidden-frog-azmbsupu-pooler.c-3.ap-southeast-1.aws.neon.tech/neondb?sslmode=require"
 
-const sql = neon(NEON_CONNECTION_STRING)
+const sql = neon(NEON_CONNECTION_STRING, { disableWarningInBrowsers: true })
 
 export const DEFAULT_COMPANY_ID = 1
 
