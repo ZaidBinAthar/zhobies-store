@@ -6,12 +6,14 @@ import {
   ArrowRight,
   X,
   Package,
+  MessageCircle,
 } from 'lucide-react'
 import { useTheme } from '../hooks/useTheme'
 import { fetchProducts, getLocalProducts, getCachedProductsAsync } from '../utils/productsStore'
 import ProductImage from '../components/ProductImage'
 import { getReviewsSummary } from '../utils/reviewsStore'
 import PageHeader from '../components/PageHeader'
+import { askPriceWhatsappUrl, asksPriceOnWhatsapp } from '../utils/productPrice'
 
 const WHATSAPP_NUMBER = '923247201988'
 
@@ -108,7 +110,7 @@ export default function Products() {
       const maxPrice = priceMatch ? Number(priceMatch[1].replace(/,/g, '')) : null
 
       if (maxPrice !== null) {
-        result = result.filter((p) => parsePrice(p.price) <= maxPrice)
+        result = result.filter((p) => !asksPriceOnWhatsapp(p) && parsePrice(p.price) <= maxPrice)
       } else {
         result = result.filter(
           (p) =>
@@ -127,10 +129,11 @@ export default function Products() {
     }
 
     // Sort
+    const sortPrice = (p) => (asksPriceOnWhatsapp(p) ? Number.POSITIVE_INFINITY : parsePrice(p.price))
     if (sortBy === 'price-asc') {
-      result.sort((a, b) => parsePrice(a.price) - parsePrice(b.price))
+      result.sort((a, b) => sortPrice(a) - sortPrice(b))
     } else if (sortBy === 'price-desc') {
-      result.sort((a, b) => parsePrice(b.price) - parsePrice(a.price))
+      result.sort((a, b) => sortPrice(b) - sortPrice(a))
     } else if (sortBy === 'rating') {
       result.sort((a, b) => (b.rating || 5) - (a.rating || 5))
     }
@@ -257,7 +260,9 @@ export default function Products() {
                           <span className="text-[10px] text-neutral-500">{item.category}</span>
                         </div>
                       </div>
-                      <span className="text-xs text-[#d4a017] font-semibold shrink-0">{item.price}</span>
+                      <span className="text-xs text-[#d4a017] font-semibold shrink-0">
+                        {asksPriceOnWhatsapp(item) ? 'Ask on WhatsApp' : item.price}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -492,9 +497,21 @@ export default function Products() {
                         {p.name}
                       </h3>
 
-                      <div className="text-[#d4a017] font-semibold text-lg mt-1.5 font-mono">
-                        {p.price}
-                      </div>
+                      {asksPriceOnWhatsapp(p) ? (
+                        <a
+                          href={askPriceWhatsappUrl(p.name)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-[#25D366] font-semibold text-sm mt-1.5 hover:underline"
+                        >
+                          <MessageCircle size={14} />
+                          Ask price on WhatsApp
+                        </a>
+                      ) : (
+                        <div className="text-[#d4a017] font-semibold text-lg mt-1.5 font-mono">
+                          {p.price}
+                        </div>
+                      )}
 
                       {/* Color Swatches */}
                       {Array.isArray(p.colors) && p.colors.length > 0 && (
@@ -534,14 +551,16 @@ export default function Products() {
                       Quick View
                     </button>
                     <a
-                      href={`https://wa.me/${WHATSAPP_NUMBER}?text=Hi!%20I%20want%20to%20order%20the%20${encodeURIComponent(
-                        p.name
-                      )}%20(${encodeURIComponent(p.price)}).`}
+                      href={asksPriceOnWhatsapp(p)
+                        ? askPriceWhatsappUrl(p.name)
+                        : `https://wa.me/${WHATSAPP_NUMBER}?text=Hi!%20I%20want%20to%20order%20the%20${encodeURIComponent(
+                          p.name
+                        )}%20(${encodeURIComponent(p.price)}).`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex-1 py-2.5 text-xs bg-[#b8860b] hover:bg-[#d4a017] text-white transition-colors uppercase font-semibold tracking-wider text-center shadow-sm"
                     >
-                      WhatsApp Order
+                      {asksPriceOnWhatsapp(p) ? 'Ask Price' : 'WhatsApp Order'}
                     </a>
                   </div>
                 </div>

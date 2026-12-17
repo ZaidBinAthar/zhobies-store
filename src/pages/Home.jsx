@@ -17,6 +17,7 @@ import { useCompany } from '../hooks/useCompany'
 import { fetchProducts, getLocalProducts } from '../utils/productsStore'
 import Hero from '../components/Hero'
 import ProductImage from '../components/ProductImage'
+import { askPriceWhatsappUrl, asksPriceOnWhatsapp } from '../utils/productPrice'
 
 const WHATSAPP_NUMBER = '923247201988'
 
@@ -203,9 +204,21 @@ export default function Home() {
                       {product.name}
                     </h3>
 
-                    <div className="text-[#d4a017] font-semibold text-base mt-2 font-mono">
-                      {product.price}
-                    </div>
+                    {asksPriceOnWhatsapp(product) ? (
+                      <a
+                        href={askPriceWhatsappUrl(product.name)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-[#25D366] font-semibold text-sm mt-2 hover:underline"
+                      >
+                        <MessageCircle size={14} />
+                        Ask price on WhatsApp
+                      </a>
+                    ) : (
+                      <div className="text-[#d4a017] font-semibold text-base mt-2 font-mono">
+                        {product.price}
+                      </div>
+                    )}
 
                     <p className={`text-xs mt-2 line-clamp-2 leading-relaxed ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}>
                       {product.description}
@@ -221,12 +234,14 @@ export default function Home() {
                     View Details
                   </Link>
                   <a
-                    href={`https://wa.me/${WHATSAPP_NUMBER}?text=Hi!%20I%20would%20like%20to%20order%20the%20${encodeURIComponent(product.name)}%20(${encodeURIComponent(product.price)}).`}
+                    href={asksPriceOnWhatsapp(product)
+                      ? askPriceWhatsappUrl(product.name)
+                      : `https://wa.me/${WHATSAPP_NUMBER}?text=Hi!%20I%20would%20like%20to%20order%20the%20${encodeURIComponent(product.name)}%20(${encodeURIComponent(product.price)}).`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex-1 py-2.5 text-xs bg-[#b8860b] hover:bg-[#d4a017] text-white transition-colors uppercase font-semibold tracking-wider text-center"
                   >
-                    Order Fast
+                    {asksPriceOnWhatsapp(product) ? 'Ask Price' : 'Order Fast'}
                   </a>
                 </div>
               </div>

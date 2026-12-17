@@ -44,14 +44,14 @@ export default async function products(req: Request): Promise<Response> {
       let rows;
       if (category && category !== "All") {
         rows = await sql`
-          SELECT id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, created_at
+          SELECT id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, price_on_whatsapp, created_at
           FROM products
           WHERE category = ${category}
           ORDER BY id ASC
         `;
       } else {
         rows = await sql`
-          SELECT id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, created_at
+          SELECT id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, price_on_whatsapp, created_at
           FROM products
           ORDER BY id ASC
         `;
@@ -75,6 +75,7 @@ export default async function products(req: Request): Promise<Response> {
           reviews: Number(r.reviews) || 0,
           description: r.description || "",
           inStock: r.in_stock !== false,
+          priceOnWhatsapp: r.price_on_whatsapp === true,
           createdAt: r.created_at,
         })),
       });
@@ -83,9 +84,10 @@ export default async function products(req: Request): Promise<Response> {
     // POST /products (Add new product)
     if (req.method === "POST") {
       const body = await req.json();
-      const { name, category, price, badge, colors, image, images, sizes, description, rating, reviews, inStock } = body;
+      const { name, category, price, badge, colors, image, images, sizes, description, rating, reviews, inStock, priceOnWhatsapp } = body;
+      const askOnWhatsapp = priceOnWhatsapp === true;
 
-      if (!name || !category || !price) {
+      if (!name || !category || (!price && !askOnWhatsapp)) {
         return json(400, { error: "Missing required fields: name, category, price" });
       }
 
@@ -97,10 +99,12 @@ export default async function products(req: Request): Promise<Response> {
       const rev = reviews ? Number(reviews) : 0;
       const stock = inStock !== false;
 
+      const storedPrice = askOnWhatsapp ? "" : price;
+
       const result = await sql`
-        INSERT INTO products (name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock)
-        VALUES (${name}, ${category}, ${price}, ${badge || null}, ${colorsArr}, ${img}, ${imageList}, ${sizeList}, ${rat}, ${rev}, ${description || ''}, ${stock})
-        RETURNING id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, created_at
+        INSERT INTO products (name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, price_on_whatsapp)
+        VALUES (${name}, ${category}, ${storedPrice}, ${badge || null}, ${colorsArr}, ${img}, ${imageList}, ${sizeList}, ${rat}, ${rev}, ${description || ''}, ${stock}, ${askOnWhatsapp})
+        RETURNING id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, price_on_whatsapp, created_at
       `;
 
       return json(201, {
@@ -112,7 +116,9 @@ export default async function products(req: Request): Promise<Response> {
     // PUT /products (Update product)
     if (req.method === "PUT") {
       const body = await req.json();
-      const { id, name, category, price, badge, colors, image, images, sizes, description, rating, reviews, inStock } = body;
+      const { id, name, category, price, badge, colors, image, images, sizes, description, rating, reviews, inStock, priceOnWhatsapp } = body;
+      const askOnWhatsapp = priceOnWhatsapp === true;
+      const storedPrice = askOnWhatsapp ? "" : (price || "");
 
       if (!id) {
         return json(400, { error: "Missing product id" });
@@ -131,7 +137,7 @@ export default async function products(req: Request): Promise<Response> {
         SET
           name = ${name},
           category = ${category},
-          price = ${price},
+          price = ${storedPrice},
           badge = ${badge || null},
           colors = ${colorsArr},
           image = ${img},
@@ -140,9 +146,10 @@ export default async function products(req: Request): Promise<Response> {
           rating = ${rat},
           reviews = ${rev},
           description = ${description || ''},
-          in_stock = ${stock}
+          in_stock = ${stock},
+          price_on_whatsapp = ${askOnWhatsapp}
         WHERE id = ${id}
-        RETURNING id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, created_at
+        RETURNING id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, price_on_whatsapp, created_at
       `;
 
       if (result.length === 0) {

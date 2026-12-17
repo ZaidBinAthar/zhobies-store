@@ -8,6 +8,7 @@ import { getReviewsSummary } from '../utils/reviewsStore'
 import PageHeader from '../components/PageHeader'
 import ImageZoomViewer from '../components/ImageZoomViewer'
 import ProductReviews from '../components/ProductReviews'
+import { askPriceMessage, askPriceWhatsappUrl, asksPriceOnWhatsapp } from '../utils/productPrice'
 
 const WHATSAPP_NUMBER = '923247201988'
 const DEFAULT_SIZES = ['S', 'M', 'L', 'XL', 'XXL', 'Custom']
@@ -109,7 +110,10 @@ export default function ProductDetails() {
     )
   }
 
-  const whatsappText = `Hi! I would like to order ${product.name} (Size: ${selectedSize}${selectedColor ? `, Color: ${selectedColor}` : ''}, ${product.price}).`
+  const hidePrice = asksPriceOnWhatsapp(product)
+  const whatsappText = hidePrice
+    ? askPriceMessage(product.name)
+    : `Hi! I would like to order ${product.name} (Size: ${selectedSize}${selectedColor ? `, Color: ${selectedColor}` : ''}, ${product.price}).`
 
   return (
     <>
@@ -213,9 +217,21 @@ export default function ProductDetails() {
               }`}>
                 {product.name}
               </h2>
-              <div className="mt-3 text-2xl font-serif font-bold text-[#d4a017]">
-                {product.price}
-              </div>
+              {hidePrice ? (
+                <a
+                  href={askPriceWhatsappUrl(product.name)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex items-center gap-2 text-lg font-serif font-bold text-[#25D366] hover:underline"
+                >
+                  <MessageCircle size={18} />
+                  Ask price on WhatsApp
+                </a>
+              ) : (
+                <div className="mt-3 text-2xl font-serif font-bold text-[#d4a017]">
+                  {product.price}
+                </div>
+              )}
 
               <button
                 type="button"
@@ -289,13 +305,13 @@ export default function ProductDetails() {
 
               <div className="mt-8 space-y-3">
                 <a
-                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappText)}`}
+                  href={hidePrice ? askPriceWhatsappUrl(product.name) : `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappText)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-4 bg-gradient-to-r from-[#b8860b] to-[#d4a017] text-[#0d0b09] text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2 shadow-lg shadow-[#b8860b]/20 hover:brightness-110 transition-all"
                 >
                   <MessageCircle size={16} />
-                  Order on WhatsApp
+                  {hidePrice ? 'Ask price on WhatsApp' : 'Order on WhatsApp'}
                 </a>
                 <Link
                   to="/contact"

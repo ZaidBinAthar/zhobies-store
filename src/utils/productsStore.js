@@ -181,6 +181,7 @@ async function ensureNeonTable() {
     `)
     await sql.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS images TEXT[]')
     await sql.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS sizes TEXT[]')
+    await sql.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS price_on_whatsapp BOOLEAN DEFAULT FALSE')
     tableChecked = true
   } catch (err) {
     console.warn('Could not verify Neon table structure:', err)
@@ -193,8 +194,9 @@ export async function fetchProducts() {
   if (inflightFetch) return inflightFetch
   inflightFetch = (async () => {
     try {
+      await ensureNeonTable()
       const rows = await sql.query(
-        `SELECT id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, created_at FROM products ORDER BY id ASC`
+        `SELECT id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, price_on_whatsapp, created_at FROM products ORDER BY id ASC`
       )
 
       if (Array.isArray(rows) && rows.length > 0) {
@@ -214,6 +216,7 @@ export async function fetchProducts() {
           reviews: Number(r.reviews) || 0,
           description: r.description || '',
           inStock: r.in_stock !== false,
+          priceOnWhatsapp: r.price_on_whatsapp === true,
           createdAt: r.created_at,
         }))
         saveLocalProducts(formatted)
@@ -246,13 +249,15 @@ export async function addProduct(productData) {
   const reviews = Number(productData.reviews) || 0
   const description = productData.description || ''
   const inStock = productData.inStock !== false
+  const priceOnWhatsapp = productData.priceOnWhatsapp === true
+  const storedPrice = priceOnWhatsapp ? '' : price
 
   try {
     const rows = await sql.query(
-      `INSERT INTO products (name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-       RETURNING id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, created_at`,
-      [name, category, price, badge, colors, image, images, sizes, rating, reviews, description, inStock]
+      `INSERT INTO products (name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, price_on_whatsapp)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+       RETURNING id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, price_on_whatsapp, created_at`,
+      [name, category, storedPrice, badge, colors, image, images, sizes, rating, reviews, description, inStock, priceOnWhatsapp]
     )
 
     if (rows && rows.length > 0) {
@@ -273,6 +278,7 @@ export async function addProduct(productData) {
         reviews: Number(saved.reviews) || 0,
         description: saved.description || '',
         inStock: saved.in_stock !== false,
+        priceOnWhatsapp: saved.price_on_whatsapp === true,
         createdAt: saved.created_at,
       }
       const localList = getLocalProducts().filter((p) => p.id !== newProduct.id)
@@ -310,15 +316,17 @@ export async function updateProduct(id, updatedFields) {
     const rating = Number(merged.rating) || 5.0
     const reviews = Number(merged.reviews) || 0
     const inStock = merged.inStock !== false
+    const priceOnWhatsapp = merged.priceOnWhatsapp === true
+    const storedPrice = priceOnWhatsapp ? '' : (merged.price || '')
 
     await sql.query(
       `UPDATE products
-       SET name = $1, category = $2, price = $3, badge = $4, colors = $5, image = $6, images = $7, sizes = $8, rating = $9, reviews = $10, description = $11, in_stock = $12
-       WHERE id = $13`,
+       SET name = $1, category = $2, price = $3, badge = $4, colors = $5, image = $6, images = $7, sizes = $8, rating = $9, reviews = $10, description = $11, in_stock = $12, price_on_whatsapp = $13
+       WHERE id = $14`,
       [
         merged.name,
         merged.category,
-        merged.price,
+        storedPrice,
         merged.badge || '',
         colors,
         image,
@@ -328,9 +336,13 @@ export async function updateProduct(id, updatedFields) {
         reviews,
         merged.description || '',
         inStock,
+        priceOnWhatsapp,
         id,
       ]
     )
+
+    merged.price = storedPrice
+    merged.priceOnWhatsapp = priceOnWhatsapp
 
     const updated = currentList.map((p) => (p.id === id ? merged : p))
     saveLocalProducts(updated)

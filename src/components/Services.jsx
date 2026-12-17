@@ -5,6 +5,7 @@ import {
   Package, Truck, RotateCcw, Shield
 } from 'lucide-react'
 import { fetchProducts, getLocalProducts } from '../utils/productsStore'
+import { askPriceWhatsappUrl, asksPriceOnWhatsapp } from '../utils/productPrice'
 
 const benefits = [
   { icon: Scissors, label: 'Master Tailoring' },
@@ -148,7 +149,18 @@ export default function Services() {
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="font-serif text-[#d4a017] font-bold text-lg">{product.price}</span>
+                  {asksPriceOnWhatsapp(product) ? (
+                    <a
+                      href={askPriceWhatsappUrl(product.name)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-serif text-[#25D366] font-bold text-sm hover:underline"
+                    >
+                      Ask price on WhatsApp
+                    </a>
+                  ) : (
+                    <span className="font-serif text-[#d4a017] font-bold text-lg">{product.price}</span>
+                  )}
                   <a
                     href="#contact"
                     onClick={(e) => {

@@ -58,6 +58,10 @@ export async function initDatabase() {
   `;
 
   await sql`
+    ALTER TABLE products ADD COLUMN IF NOT EXISTS price_on_whatsapp BOOLEAN DEFAULT FALSE
+  `;
+
+  await sql`
     CREATE INDEX IF NOT EXISTS idx_products_category
     ON products (category)
   `;

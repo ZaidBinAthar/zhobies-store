@@ -235,6 +235,7 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
     name: '',
     category: 'Formal',
     price: 'PKR ',
+    priceOnWhatsapp: false,
     badge: '',
     image: '/collection-formal.jpg',
     images: ['/collection-formal.jpg'],
@@ -256,7 +257,8 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
       setFormData({
         name: product.name || '',
         category: product.category || 'Formal',
-        price: product.price || 'PKR ',
+        price: product.priceOnWhatsapp ? '' : (product.price || 'PKR '),
+        priceOnWhatsapp: product.priceOnWhatsapp === true,
         badge: product.badge || '',
         image: product.image || '/collection-formal.jpg',
         images: Array.isArray(product.images) && product.images.length > 0
@@ -278,6 +280,7 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
         name: '',
         category: 'Formal',
         price: 'PKR ',
+        priceOnWhatsapp: false,
         badge: 'New',
         image: '/collection-formal.jpg',
         images: ['/collection-formal.jpg'],
@@ -371,8 +374,11 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
       ? [formData.image, ...images.filter((image) => image !== formData.image)]
       : images
 
+    const priceOnWhatsapp = formData.priceOnWhatsapp === true
     const payload = {
       ...formData,
+      price: priceOnWhatsapp ? '' : formData.price.trim(),
+      priceOnWhatsapp,
       images: productImages,
       colors: colorsArray,
       sizes: sizesArray,
@@ -433,7 +439,7 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
     const details = [
       `${formData.name.trim()} is designed for ${categoryDetails[category] || `${category.toLowerCase()} wear`}.`,
       formData.badge.trim() ? `Featured as ${formData.badge.trim()}.` : '',
-      formData.price.trim() ? `Available for ${formData.price.trim()}.` : '',
+      !formData.priceOnWhatsapp && formData.price.trim() ? `Available for ${formData.price.trim()}.` : '',
       'Contact us to confirm sizing and availability.',
     ].filter(Boolean)
 
@@ -511,16 +517,26 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
               </div>
               <div>
                 <label className={labelCls}>
-                  Price *
+                  {formData.priceOnWhatsapp ? 'Price' : 'Price *'}
                 </label>
                 <input
                   type="text"
-                  required
-                  value={formData.price}
+                  required={!formData.priceOnWhatsapp}
+                  disabled={formData.priceOnWhatsapp}
+                  value={formData.priceOnWhatsapp ? '' : formData.price}
                   onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                  placeholder="PKR 6,500"
-                  className={inputCls}
+                  placeholder={formData.priceOnWhatsapp ? 'Shared on WhatsApp' : 'PKR 6,500'}
+                  className={`${inputCls} disabled:opacity-50`}
                 />
+                <label className={`mt-2 flex items-start gap-2 text-xs cursor-pointer ${isDark ? 'text-neutral-300' : 'text-neutral-700'}`}>
+                  <input
+                    type="checkbox"
+                    checked={formData.priceOnWhatsapp}
+                    onChange={(e) => setFormData({ ...formData, priceOnWhatsapp: e.target.checked })}
+                    className="mt-0.5 accent-[#b8860b]"
+                  />
+                  <span>Don't show a price. Tell the price on WhatsApp only.</span>
+                </label>
               </div>
             </div>
 
@@ -1361,7 +1377,7 @@ export default function Admin() {
                           {p.name}
                         </h4>
                         <div className="text-[#d4a017] font-semibold text-sm mt-1">
-                          {p.price}
+                          {p.priceOnWhatsapp ? 'Price on WhatsApp' : p.price}
                         </div>
 
                         {/* Colors */}

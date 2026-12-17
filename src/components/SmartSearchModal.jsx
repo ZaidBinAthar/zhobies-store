@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { useTheme } from '../hooks/useTheme'
 import { getLocalProducts } from '../utils/productsStore'
+import { asksPriceOnWhatsapp } from '../utils/productPrice'
 
 const RECENT_SEARCHES_KEY = 'binafzal_recent_searches_v1'
 const LEGACY_RECENT_SEARCHES_KEY = 'zhobies_recent_searches_v1'
@@ -91,7 +92,7 @@ export default function SmartSearchModal({ isOpen, onClose, onSelectProduct }) {
     return products.filter((p) => {
       // If user typed "under XXXX", filter by price
       if (maxPrice !== null) {
-        return parsePrice(p.price) <= maxPrice
+        return !asksPriceOnWhatsapp(p) && parsePrice(p.price) <= maxPrice
       }
 
       // Keyword & fuzzy matching
@@ -279,7 +280,9 @@ export default function SmartSearchModal({ isOpen, onClose, onSelectProduct }) {
                       />
                       <div className="flex-1 min-w-0">
                         <h5 className="font-serif text-xs font-semibold truncate">{p.name}</h5>
-                        <div className="text-[11px] text-[#d4a017] font-mono mt-0.5">{p.price}</div>
+                        <div className="text-[11px] text-[#d4a017] font-mono mt-0.5">
+                          {asksPriceOnWhatsapp(p) ? 'Ask on WhatsApp' : p.price}
+                        </div>
                       </div>
                       <ArrowRight size={13} className="text-neutral-500 shrink-0" />
                     </div>
@@ -361,7 +364,7 @@ export default function SmartSearchModal({ isOpen, onClose, onSelectProduct }) {
 
                     <div className="text-right shrink-0">
                       <div className="font-serif font-bold text-sm text-[#d4a017]">
-                        {product.price}
+                        {asksPriceOnWhatsapp(product) ? 'Ask on WhatsApp' : product.price}
                       </div>
                       <span className="text-[10px] text-emerald-400 block mt-0.5">
                         {product.inStock !== false ? 'In Stock' : 'Made to Order'}
