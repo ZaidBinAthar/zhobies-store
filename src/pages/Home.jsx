@@ -21,6 +21,7 @@ import {
   askPriceWhatsappUrl,
   asksPriceOnWhatsapp,
   productShareUrl,
+  withCustomerName,
 } from "../utils/productPrice";
 
 const WHATSAPP_NUMBER = "923247201988";
@@ -163,10 +164,12 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {featuredProducts.map((product) => {
               const shareLink = productShareUrl(product)
-              const orderMessage = `Hi! I would like to order the ${product.name} (${product.price}).`
+              const orderMessage = withCustomerName(
+                `Hi! I would like to order the ${product.name} (${product.price}).`
+              )
               return (
               <div
                 key={product.id}
@@ -177,7 +180,7 @@ export default function Home() {
                 }`}
               >
                 <div>
-                  <div className={`relative h-64 overflow-hidden ${isDark ? "bg-neutral-900" : "bg-neutral-100"}`}>
+                  <div className={`relative h-52 overflow-hidden ${isDark ? "bg-neutral-900" : "bg-neutral-100"}`}>
                     <ProductImage
                       src={product.image}
                       alt={product.name}
@@ -190,7 +193,7 @@ export default function Home() {
                     )}
                   </div>
 
-                  <div className="p-6">
+                  <div className="p-5">
                     <div className="flex items-center justify-between text-xs mb-1.5">
                       <span className="text-[#b8860b] uppercase tracking-wider font-medium text-[10px]">
                         {product.category}
@@ -236,7 +239,7 @@ export default function Home() {
                 </div>
 
                 <div
-                  className={`p-6 pt-0 border-t ${isDark ? "border-[#b8860b]/10" : "border-[#b8860b]/15"} mt-3 flex items-center gap-3`}
+                  className={`p-5 pt-0 border-t ${isDark ? "border-[#b8860b]/10" : "border-[#b8860b]/15"} mt-3 flex items-center gap-2`}
                 >
                   <Link
                     to="/products"

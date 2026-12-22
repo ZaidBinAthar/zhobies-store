@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   Menu,
@@ -31,7 +31,11 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [user, setUser] = useState(() => getCurrentUser())
   const [searchModalOpen, setSearchModalOpen] = useState(false)
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
+  const userMenuRef = useRef(null)
   const isDark = theme === 'dark'
+
+  const userInitials = ((user?.fullName || user?.username || '').trim().charAt(0) || 'U').toUpperCase()
 
   useEffect(() => {
     const handleAuthChange = (e) => {
@@ -63,6 +67,25 @@ export default function Navbar() {
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [])
+
+  // Close the profile dropdown on outside click / Escape
+  useEffect(() => {
+    if (!userMenuOpen) return
+    const handleClickOutside = (e) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
+        setUserMenuOpen(false)
+      }
+    }
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') setUserMenuOpen(false)
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleEsc)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleEsc)
+    }
+  }, [userMenuOpen])
 
   const companyName = company?.name || 'BinAfzal Wears'
   const logoLetter = companyName.trim().charAt(0).toUpperCase() || 'B'
@@ -180,23 +203,6 @@ export default function Navbar() {
               </kbd>
             </button>
 
-            {/* User Profile (only shown when signed in) */}
-            {user && (
-              <div className="flex items-center gap-2 px-3 py-1.5 border border-[#b8860b]/30 bg-[#b8860b]/10 text-xs">
-                <User size={13} className="text-[#d4a017]" />
-                <span className={`font-medium ${isDark ? 'text-white' : 'text-neutral-900'}`}>
-                  {user.fullName || user.username}
-                </span>
-                <button
-                  onClick={() => authLogout()}
-                  className="text-neutral-500 hover:text-red-400 p-0.5 ml-1 transition-colors"
-                  title="Logout"
-                >
-                  <LogOut size={12} />
-                </button>
-              </div>
-            )}
-
             {/* Sign In Entry (only shown when signed out) */}
             {!user && (
               <Link
@@ -234,6 +240,92 @@ export default function Navbar() {
               <ShoppingBag size={14} />
               <span>Shop Now</span>
             </Link>
+
+            {/* Profile (only shown when signed in) — rightmost */}
+            {user && (
+              <div className="relative" ref={userMenuRef}>
+                <button
+                  onClick={() => setUserMenuOpen((prev) => !prev)}
+                  className={`flex items-center justify-center w-9 h-9 rounded-full overflow-hidden border transition-all cursor-pointer ${
+                    isDark
+                      ? 'border-[#b8860b]/40 hover:border-[#d4a017]'
+                      : 'border-[#b8860b]/40 hover:border-[#d4a017]'
+                  }`}
+                  aria-label="Account menu"
+                  aria-haspopup="menu"
+                  aria-expanded={userMenuOpen}
+                  id="nav-profile"
+                  title={user.fullName || user.username}
+                >
+                  {user.avatarUrl ? (
+                    <img
+                      src={user.avatarUrl}
+                      alt={user.fullName || user.username || 'Profile'}
+                      className="w-full h-full object-cover"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <span className="w-full h-full flex items-center justify-center text-xs font-semibold text-white bg-gradient-to-br from-[#b8860b] to-[#d4a017]">
+                      {userInitials}
+                    </span>
+                  )}
+                </button>
+
+                {userMenuOpen && (
+                  <div
+                    role="menu"
+                    className={`absolute right-0 mt-3 w-60 rounded-2xl border shadow-2xl overflow-hidden z-50 ${
+                      isDark
+                        ? 'bg-[#171410] border-[#b8860b]/25 shadow-black/50'
+                        : 'bg-white border-[#b8860b]/20 shadow-black/10'
+                    }`}
+                  >
+                    <div className={`px-4 py-3.5 border-b ${isDark ? 'border-[#b8860b]/15' : 'border-[#b8860b]/15'}`}>
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full overflow-hidden border border-[#b8860b]/30 shrink-0">
+                          {user.avatarUrl ? (
+                            <img
+                              src={user.avatarUrl}
+                              alt={user.fullName || user.username || 'Profile'}
+                              className="w-full h-full object-cover"
+                              referrerPolicy="no-referrer"
+                            />
+                          ) : (
+                            <span className="w-full h-full flex items-center justify-center text-sm font-semibold text-white bg-gradient-to-br from-[#b8860b] to-[#d4a017]">
+                              {userInitials}
+                            </span>
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className={`text-sm font-semibold truncate ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+                            {user.fullName || user.username}
+                          </p>
+                          {user.email && (
+                            <p className="text-[11px] text-neutral-500 truncate">{user.email}</p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => {
+                        setUserMenuOpen(false)
+                        authLogout()
+                      }}
+                      className={`w-full flex items-center gap-2 px-4 py-3 text-xs font-medium transition-colors cursor-pointer ${
+                        isDark
+                          ? 'text-neutral-300 hover:text-red-400 hover:bg-red-500/10'
+                          : 'text-neutral-700 hover:text-red-600 hover:bg-red-500/5'
+                      }`}
+                      role="menuitem"
+                      id="nav-logout"
+                    >
+                      <LogOut size={14} />
+                      <span>Logout</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Mobile Buttons */}
@@ -312,17 +404,37 @@ export default function Navbar() {
               })}
 
               {user && (
-                <div className="flex items-center justify-between px-4 py-3 bg-[#b8860b]/10 border border-[#b8860b]/30 text-xs my-2">
-                  <span className={`font-medium flex items-center gap-1.5 ${isDark ? 'text-white' : 'text-neutral-900'}`}>
-                    <User size={13} className="text-[#d4a017]" />
-                    {user.fullName || user.username}
+                <div className="flex items-center justify-between gap-3 px-4 py-3 bg-[#b8860b]/10 border border-[#b8860b]/30 text-xs my-2">
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <span className="w-9 h-9 rounded-full overflow-hidden border border-[#b8860b]/40 shrink-0">
+                      {user.avatarUrl ? (
+                        <img
+                          src={user.avatarUrl}
+                          alt={user.fullName || user.username || 'Profile'}
+                          className="w-full h-full object-cover"
+                          referrerPolicy="no-referrer"
+                        />
+                      ) : (
+                        <span className="w-full h-full flex items-center justify-center text-sm font-semibold text-white bg-gradient-to-br from-[#b8860b] to-[#d4a017]">
+                          {userInitials}
+                        </span>
+                      )}
+                    </span>
+                    <span className="min-w-0">
+                      <span className={`block font-medium truncate ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+                        {user.fullName || user.username}
+                      </span>
+                      {user.email && (
+                        <span className="block text-[10px] text-neutral-500 truncate">{user.email}</span>
+                      )}
+                    </span>
                   </span>
                   <button
                     onClick={() => {
                       authLogout()
                       setIsOpen(false)
                     }}
-                    className="text-red-400 hover:underline flex items-center gap-1"
+                    className="text-red-400 hover:underline flex items-center gap-1 shrink-0"
                   >
                     <LogOut size={12} />
                     Logout

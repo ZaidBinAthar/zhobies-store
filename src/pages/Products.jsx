@@ -12,7 +12,7 @@ import { useTheme } from '../hooks/useTheme'
 import { fetchProducts, getLocalProducts, getCachedProductsAsync } from '../utils/productsStore'
 import ProductImage from '../components/ProductImage'
 import { getReviewsSummary } from '../utils/reviewsStore'
-import { askPriceWhatsappUrl, asksPriceOnWhatsapp, productShareUrl } from '../utils/productPrice'
+import { askPriceWhatsappUrl, asksPriceOnWhatsapp, productShareUrl, withCustomerName } from '../utils/productPrice'
 
 const WHATSAPP_NUMBER = '923247201988'
 
@@ -411,7 +411,7 @@ export default function Products() {
             </button>
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {displayProducts.map((p, idx) => {
               const revSummary = getReviewsSummary(p.id)
               const shareLink = productShareUrl(p)
@@ -430,7 +430,7 @@ export default function Products() {
                       type="button"
                       onClick={() => openProductPage(p, 'details')}
                       aria-label={`View details for ${p.name}`}
-                      className={`relative block w-full h-72 overflow-hidden p-0 text-left cursor-pointer ${
+                      className={`relative block w-full h-56 overflow-hidden p-0 text-left cursor-pointer ${
                         isDark ? 'bg-neutral-950' : 'bg-neutral-100'
                       }`}
                     >
@@ -464,7 +464,7 @@ export default function Products() {
                     </button>
 
                     {/* Body Info */}
-                    <div className="p-6">
+                    <div className="p-5">
                       <div className="flex items-center justify-between text-xs mb-1.5">
                         <span className="text-[#b8860b] text-[10px] uppercase font-mono font-medium">
                           ID: #{p.id}
@@ -533,9 +533,9 @@ export default function Products() {
 
                   {/* Card Actions */}
                   <div
-                    className={`p-6 pt-0 border-t ${
+                    className={`p-5 pt-0 border-t ${
                       isDark ? 'border-[#b8860b]/10' : 'border-[#b8860b]/15'
-                    } mt-3 flex items-center gap-3`}
+                    } mt-3 flex items-center gap-2`}
                   >
                     <button
                       onClick={() => openProductPage(p, 'details')}
@@ -548,8 +548,8 @@ export default function Products() {
                         ? askPriceWhatsappUrl(p.name, shareLink)
                         : `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
                             shareLink
-                              ? `Hi! I want to order the ${p.name} (${p.price}).\n${shareLink}`
-                              : `Hi! I want to order the ${p.name} (${p.price}).`
+                              ? `${withCustomerName(`Hi! I want to order the ${p.name} (${p.price}).`)}\n${shareLink}`
+                              : withCustomerName(`Hi! I want to order the ${p.name} (${p.price}).`)
                           )}`}
                       target="_blank"
                       rel="noopener noreferrer"

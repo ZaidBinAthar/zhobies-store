@@ -1,4 +1,5 @@
 import { BUSINESS_CONTACT } from './businessContact'
+import { getCurrentUser } from './authService'
 
 // Canonical public origin WhatsApp must be able to reach when it crawls the
 // share link. Override with VITE_PUBLIC_SITE_URL if the domain changes.
@@ -31,12 +32,30 @@ export function productShareUrl(product) {
   return productImageUrl(product.image)
 }
 
-export function askPriceMessage(productName, shareUrl) {
+// Name of the signed-in customer (from their Google account), or ''.
+export function currentCustomerName() {
+  const user = getCurrentUser()
+  return (user?.fullName || user?.username || '').trim()
+}
+
+// Appends the signed-in customer's name to a WhatsApp message so the shop
+// knows who is reaching out.
+export function withCustomerName(message, customerName) {
+  const name = (customerName ?? currentCustomerName()).trim()
+  return name ? `${message}\n— ${name}` : message
+}
+
+export function askPriceMessage(productName, shareUrl, customerName) {
   const name = productName?.trim() || 'this product'
-  const message = `Hi! I would like to know the price of ${name}.`
+  const message = withCustomerName(
+    `Hi! I would like to know the price of ${name}.`,
+    customerName
+  )
   return shareUrl ? `${message}\n${shareUrl}` : message
 }
 
-export function askPriceWhatsappUrl(productName, shareUrl) {
-  return `https://wa.me/${BUSINESS_CONTACT.phoneDigits}?text=${encodeURIComponent(askPriceMessage(productName, shareUrl))}`
+export function askPriceWhatsappUrl(productName, shareUrl, customerName) {
+  return `https://wa.me/${BUSINESS_CONTACT.phoneDigits}?text=${encodeURIComponent(
+    askPriceMessage(productName, shareUrl, customerName)
+  )}`
 }

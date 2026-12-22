@@ -8,7 +8,7 @@ import { getReviewsSummary } from '../utils/reviewsStore'
 import PageHeader from '../components/PageHeader'
 import ImageZoomViewer from '../components/ImageZoomViewer'
 import ProductReviews from '../components/ProductReviews'
-import { askPriceMessage, askPriceWhatsappUrl, asksPriceOnWhatsapp, productShareUrl } from '../utils/productPrice'
+import { askPriceMessage, askPriceWhatsappUrl, asksPriceOnWhatsapp, productShareUrl, withCustomerName } from '../utils/productPrice'
 
 const WHATSAPP_NUMBER = '923247201988'
 const DEFAULT_SIZES = ['S', 'M', 'L', 'XL', 'XXL', 'Custom']
@@ -112,7 +112,9 @@ export default function ProductDetails() {
 
   const hidePrice = asksPriceOnWhatsapp(product)
   const productLink = productShareUrl(product)
-  const orderMessage = `Hi! I would like to order ${product.name} (Size: ${selectedSize}${selectedColor ? `, Color: ${selectedColor}` : ''}, ${product.price}).`
+  const orderMessage = withCustomerName(
+    `Hi! I would like to order ${product.name} (Size: ${selectedSize}${selectedColor ? `, Color: ${selectedColor}` : ''}, ${product.price}).`
+  )
   const whatsappText = hidePrice
     ? askPriceMessage(product.name, productLink)
     : productLink
@@ -162,13 +164,13 @@ export default function ProductDetails() {
         </div>
 
         {activeTab === 'details' ? (
-          <div className="grid lg:grid-cols-2 gap-8 lg:gap-14 items-start">
+          <div className="grid lg:grid-cols-2 gap-8 lg:gap-10 items-start">
             <div>
               <ImageZoomViewer
                 src={activeImage}
                 alt={product.name}
                 badge={product.badge}
-                className="h-[420px] sm:h-[560px] border border-[#b8860b]/25 shadow-xl"
+                className="h-[320px] sm:h-[440px] border border-[#b8860b]/25 shadow-xl"
               />
               {images.length > 1 && (
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -178,7 +180,7 @@ export default function ProductDetails() {
                       key={`${image.slice(0, 32)}-${index}`}
                       onClick={() => updateSelection('image', image)}
                       aria-label={`View product image ${index + 1}`}
-                      className={`w-16 h-16 border-2 overflow-hidden transition-colors ${
+                      className={`w-14 h-14 border-2 overflow-hidden transition-colors ${
                         activeImage === image
                           ? 'border-[#d4a017]'
                           : 'border-[#b8860b]/25 hover:border-[#b8860b]/70'
@@ -191,7 +193,7 @@ export default function ProductDetails() {
               )}
             </div>
 
-            <div className={`border p-6 sm:p-8 ${
+            <div className={`border p-5 sm:p-6 ${
               isDark ? 'border-[#b8860b]/20 bg-[#120f0c]' : 'border-[#b8860b]/20 bg-white shadow-sm'
             }`}>
               <div className="flex items-center justify-between gap-4 mb-3">
@@ -206,7 +208,7 @@ export default function ProductDetails() {
                 </span>
               </div>
 
-              <h2 className={`font-serif text-3xl sm:text-4xl font-bold ${
+              <h2 className={`font-serif text-2xl sm:text-3xl font-bold ${
                 isDark ? 'text-white' : 'text-neutral-900'
               }`}>
                 {product.name}

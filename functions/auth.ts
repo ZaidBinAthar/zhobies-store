@@ -75,13 +75,14 @@ interface SessionUser {
   role: string;
   full_name: string | null;
   is_verified: boolean | null;
+  avatar_url?: string | null;
   created_at: string;
 }
 
 async function getSessionUser(token: string | null): Promise<SessionUser | null> {
   if (!token) return null;
   const rows = await sql`
-    SELECT u.id, u.username, u.email, u.role, u.full_name, u.is_verified, u.created_at
+    SELECT u.id, u.username, u.email, u.role, u.full_name, u.is_verified, u.avatar_url, u.created_at
     FROM sessions s
     JOIN users u ON u.id = s.user_id
     WHERE s.token = ${token} AND s.expires_at > NOW()
@@ -98,6 +99,7 @@ function toPublicUser(user: SessionUser) {
     role: user.role,
     fullName: user.full_name,
     isVerified: user.is_verified ?? true,
+    avatarUrl: user.avatar_url ?? null,
     createdAt: user.created_at,
   };
 }
@@ -215,9 +217,12 @@ async function handleRequest(req: Request): Promise<Response> {
         return json(400, { error: "Google credential is required." });
       }
 
-      const clientId = process.env.GOOGLE_CLIENT_ID;
+      const clientId = process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID;
       if (!clientId) {
-        return json(500, { error: "GOOGLE_CLIENT_ID is not configured on the server." });
+        return json(500, {
+          error:
+            "Google sign-in is not configured on the server. Set GOOGLE_CLIENT_ID (or VITE_GOOGLE_CLIENT_ID) to your Google OAuth client ID.",
+        });
       }
 
       let payload;
@@ -244,7 +249,7 @@ async function handleRequest(req: Request): Promise<Response> {
 
       // Prevent duplicate accounts: match an existing user by email.
       const existing = await sql`
-        SELECT id, username, email, role, full_name, is_verified, created_at
+        SELECT id, username, email, role, full_name, is_verified, avatar_url, created_at
         FROM users
         WHERE LOWER(email) = ${cleanEmail}
         LIMIT 1
@@ -265,6 +270,8 @@ async function handleRequest(req: Request): Promise<Response> {
           WHERE id = ${account.id}
         `;
         account.is_verified = true;
+        if (avatarUrl) account.avatar_url = avatarUrl;
+        if (!account.full_name) account.full_name = displayName;
       } else {
         let base = cleanEmail.split("@")[0].replace(/[^a-z0-9._-]/gi, "").toLowerCase();
         if (base.length < 3) {
