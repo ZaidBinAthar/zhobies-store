@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import html2canvas from 'html2canvas'
+import html2canvas from 'html2canvas-pro'
 import {
   Star, Check, ArrowRight,
   MapPin, Music2, Mail, Phone, RotateCw, Download
