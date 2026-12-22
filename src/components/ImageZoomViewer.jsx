@@ -8,6 +8,7 @@ import {
   Sparkles,
   Move
 } from 'lucide-react'
+import { useTheme } from '../hooks/useTheme'
 
 export default function ImageZoomViewer({
   src,
@@ -16,6 +17,8 @@ export default function ImageZoomViewer({
   badge = null,
   zoomScale = 2.4
 }) {
+  const { theme } = useTheme()
+  const isDark = theme === 'dark'
   // Inline hover zoom state
   const [isHovered, setIsHovered] = useState(false)
   const [mousePos, setMousePos] = useState({ x: 50, y: 50 })
@@ -98,7 +101,7 @@ export default function ImageZoomViewer({
         onMouseLeave={() => setIsHovered(false)}
         onMouseMove={handleMouseMove}
         onClick={() => setIsLightboxOpen(true)}
-        className={`relative overflow-hidden cursor-crosshair select-none bg-neutral-950 ${className}`}
+        className={`relative overflow-hidden cursor-crosshair select-none ${isDark ? 'bg-neutral-950' : 'bg-neutral-100'} ${className}`}
         title="Click to open HD Fabric Inspector"
       >
         <img

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import PageHeader from '../components/PageHeader'
 import { useTheme } from '../hooks/useTheme'
 import { useCompany } from '../hooks/useCompany'
 import { API_CONFIG } from '../config/api'
@@ -145,25 +144,18 @@ export default function Contact() {
 
   return (
     <div className="pt-24 pb-20">
-      <PageHeader
-        badge="Connect With Our Atelier"
-        title="Bespoke Consultation & Inquiries"
-        subtitle="Schedule a private measurement consultation, commission a bespoke garment, or inquire about wholesale orders. Our master tailors are at your service."
-        breadcrumb="Contact"
-      />
-
       <div className="max-w-7xl mx-auto px-6">
         {/* Contact Channels Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-16">
           {/* Card 1: WhatsApp */}
           <div
-            className={`p-6 border transition-all duration-300 relative group ${
+            className={`p-6 border rounded-xl transition-all duration-300 relative group ${
               isDark
                 ? 'bg-[#120f0c] border-[#b8860b]/20 hover:border-[#d4a017]/60'
                 : 'bg-white border-[#b8860b]/20 hover:border-[#b8860b] shadow-sm'
             }`}
           >
-            <div className="w-12 h-12 rounded-none bg-[#25D366]/10 border border-[#25D366]/30 flex items-center justify-center text-[#25D366] mb-4">
+            <div className="w-12 h-12 rounded-xl bg-[#25D366]/10 border border-[#25D366]/30 flex items-center justify-center text-[#25D366] mb-4">
               <MessageCircle size={22} />
             </div>
             <div className="text-[10px] uppercase tracking-[0.2em] text-[#b8860b] font-medium mb-1">
@@ -189,13 +181,13 @@ export default function Contact() {
 
           {/* Card 2: Email */}
           <div
-            className={`p-6 border transition-all duration-300 relative group ${
+            className={`p-6 border rounded-xl transition-all duration-300 relative group ${
               isDark
                 ? 'bg-[#120f0c] border-[#b8860b]/20 hover:border-[#d4a017]/60'
                 : 'bg-white border-[#b8860b]/20 hover:border-[#b8860b] shadow-sm'
             }`}
           >
-            <div className="w-12 h-12 rounded-none bg-[#b8860b]/10 border border-[#b8860b]/30 flex items-center justify-center text-[#d4a017] mb-4">
+            <div className="w-12 h-12 rounded-xl bg-[#b8860b]/10 border border-[#b8860b]/30 flex items-center justify-center text-[#d4a017] mb-4">
               <Mail size={22} />
             </div>
             <div className="text-[10px] uppercase tracking-[0.2em] text-[#b8860b] font-medium mb-1">
@@ -224,13 +216,13 @@ export default function Contact() {
 
           {/* Card 3: Location */}
           <div
-            className={`p-6 border transition-all duration-300 relative group ${
+            className={`p-6 border rounded-xl transition-all duration-300 relative group ${
               isDark
                 ? 'bg-[#120f0c] border-[#b8860b]/20 hover:border-[#d4a017]/60'
                 : 'bg-white border-[#b8860b]/20 hover:border-[#b8860b] shadow-sm'
             }`}
           >
-            <div className="w-12 h-12 rounded-none bg-[#b8860b]/10 border border-[#b8860b]/30 flex items-center justify-center text-[#d4a017] mb-4">
+            <div className="w-12 h-12 rounded-xl bg-[#b8860b]/10 border border-[#b8860b]/30 flex items-center justify-center text-[#d4a017] mb-4">
               <MapPin size={22} />
             </div>
             <div className="text-[10px] uppercase tracking-[0.2em] text-[#b8860b] font-medium mb-1">
@@ -252,13 +244,13 @@ export default function Contact() {
 
           {/* Card 4: Hours */}
           <div
-            className={`p-6 border transition-all duration-300 relative group ${
+            className={`p-6 border rounded-xl transition-all duration-300 relative group ${
               isDark
                 ? 'bg-[#120f0c] border-[#b8860b]/20 hover:border-[#d4a017]/60'
                 : 'bg-white border-[#b8860b]/20 hover:border-[#b8860b] shadow-sm'
             }`}
           >
-            <div className="w-12 h-12 rounded-none bg-[#b8860b]/10 border border-[#b8860b]/30 flex items-center justify-center text-[#d4a017] mb-4">
+            <div className="w-12 h-12 rounded-xl bg-[#b8860b]/10 border border-[#b8860b]/30 flex items-center justify-center text-[#d4a017] mb-4">
               <Clock size={22} />
             </div>
             <div className="text-[10px] uppercase tracking-[0.2em] text-[#b8860b] font-medium mb-1">

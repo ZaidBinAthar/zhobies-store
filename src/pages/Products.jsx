@@ -12,8 +12,7 @@ import { useTheme } from '../hooks/useTheme'
 import { fetchProducts, getLocalProducts, getCachedProductsAsync } from '../utils/productsStore'
 import ProductImage from '../components/ProductImage'
 import { getReviewsSummary } from '../utils/reviewsStore'
-import PageHeader from '../components/PageHeader'
-import { askPriceWhatsappUrl, asksPriceOnWhatsapp } from '../utils/productPrice'
+import { askPriceWhatsappUrl, asksPriceOnWhatsapp, productShareUrl } from '../utils/productPrice'
 
 const WHATSAPP_NUMBER = '923247201988'
 
@@ -185,16 +184,7 @@ export default function Products() {
 
   return (
     <div className="min-h-screen">
-      {/* ── Page Header ── */}
-      <PageHeader
-        badge="Atelier Catalog"
-        title="Bespoke &"
-        highlight="Ready-to-Wear"
-        description="Discover master-tailored formal suits, festive embroidered kurtas, and luxury loungewear with HD fabric zoom and verified client reviews."
-        breadcrumbs={[{ name: 'Products Catalog' }]}
-      />
-
-      <div className="max-w-7xl mx-auto px-6 py-12">
+      <div className="max-w-7xl mx-auto px-6 pt-32 pb-16">
         {/* ── Smart Search & Filter Control Bar ── */}
         <div
           className={`p-6 border mb-8 transition-colors ${
@@ -424,6 +414,7 @@ export default function Products() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {displayProducts.map((p, idx) => {
               const revSummary = getReviewsSummary(p.id)
+              const shareLink = productShareUrl(p)
               return (
                 <div
                   key={p.id}
@@ -439,7 +430,9 @@ export default function Products() {
                       type="button"
                       onClick={() => openProductPage(p, 'details')}
                       aria-label={`View details for ${p.name}`}
-                      className="relative block w-full h-72 overflow-hidden bg-neutral-950 p-0 text-left cursor-pointer"
+                      className={`relative block w-full h-72 overflow-hidden p-0 text-left cursor-pointer ${
+                        isDark ? 'bg-neutral-950' : 'bg-neutral-100'
+                      }`}
                     >
                       <ProductImage
                         src={p.image}
@@ -499,7 +492,7 @@ export default function Products() {
 
                       {asksPriceOnWhatsapp(p) ? (
                         <a
-                          href={askPriceWhatsappUrl(p.name)}
+                          href={askPriceWhatsappUrl(p.name, shareLink)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 text-[#25D366] font-semibold text-sm mt-1.5 hover:underline"
@@ -552,10 +545,12 @@ export default function Products() {
                     </button>
                     <a
                       href={asksPriceOnWhatsapp(p)
-                        ? askPriceWhatsappUrl(p.name)
-                        : `https://wa.me/${WHATSAPP_NUMBER}?text=Hi!%20I%20want%20to%20order%20the%20${encodeURIComponent(
-                          p.name
-                        )}%20(${encodeURIComponent(p.price)}).`}
+                        ? askPriceWhatsappUrl(p.name, shareLink)
+                        : `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                            shareLink
+                              ? `Hi! I want to order the ${p.name} (${p.price}).\n${shareLink}`
+                              : `Hi! I want to order the ${p.name} (${p.price}).`
+                          )}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex-1 py-2.5 text-xs bg-[#b8860b] hover:bg-[#d4a017] text-white transition-colors uppercase font-semibold tracking-wider text-center shadow-sm"

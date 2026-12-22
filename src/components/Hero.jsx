@@ -33,7 +33,7 @@ export default function Hero() {
 
       {/* Floating badges */}
       <div className="absolute top-36 right-24 hidden lg:block animate-float">
-        <div className="glass rounded-none px-4 py-2.5 border-l-2 border-[#b8860b]">
+        <div className="glass rounded-xl px-4 py-2.5 border-l-2 border-[#b8860b]">
           <div className="flex items-center gap-2">
             <Star size={12} className="text-[#d4a017] fill-[#d4a017]" />
             <span className={`text-xs font-medium tracking-wider uppercase ${isDark ? 'text-neutral-300' : 'text-neutral-700'}`}>
@@ -44,7 +44,7 @@ export default function Hero() {
       </div>
 
       <div className="absolute bottom-48 right-16 hidden lg:block animate-float" style={{ animationDelay: '2s' }}>
-        <div className="glass rounded-none px-4 py-2.5 border-l-2 border-[#c2956c]">
+        <div className="glass rounded-xl px-4 py-2.5 border-l-2 border-[#c2956c]">
           <div className={`text-xs tracking-wider ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}>
             <span className="text-[#d4a017] font-semibold">500+</span> Bespoke Clients
           </div>
@@ -118,7 +118,7 @@ export default function Hero() {
           ].map((stat) => (
             <div
               key={stat.label}
-              className="glass rounded-none p-5 border-r-2 border-[#b8860b] text-right min-w-[190px] hover:bg-[#b8860b]/5 transition-all duration-300"
+              className="glass rounded-xl p-5 border-r-2 border-[#b8860b] text-right min-w-[190px] hover:bg-[#b8860b]/5 transition-all duration-300"
             >
               <div className="text-2xl font-serif font-bold text-[#d4a017]">{stat.value}</div>
               <div className={`text-xs tracking-wider mt-0.5 ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}>

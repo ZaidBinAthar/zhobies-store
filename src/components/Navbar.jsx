@@ -14,7 +14,6 @@ import {
 import { useTheme } from '../hooks/useTheme'
 import { useCompany } from '../hooks/useCompany'
 import { getCurrentUser, logout as authLogout } from '../utils/authService'
-import AuthModal from './AuthModal'
 import SmartSearchModal from './SmartSearchModal'
 
 const navLinks = [
@@ -31,8 +30,6 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [user, setUser] = useState(() => getCurrentUser())
-  const [authModalOpen, setAuthModalOpen] = useState(false)
-  const [authModalMode, setAuthModalMode] = useState('login')
   const [searchModalOpen, setSearchModalOpen] = useState(false)
   const isDark = theme === 'dark'
 
@@ -172,8 +169,8 @@ export default function Navbar() {
               </kbd>
             </button>
 
-            {/* User Sign In / Profile Button */}
-            {user ? (
+            {/* User Profile (only shown when signed in) */}
+            {user && (
               <div className="flex items-center gap-2 px-3 py-1.5 border border-[#b8860b]/30 bg-[#b8860b]/10 text-xs">
                 <User size={13} className="text-[#d4a017]" />
                 <span className={`font-medium ${isDark ? 'text-white' : 'text-neutral-900'}`}>
@@ -187,19 +184,6 @@ export default function Navbar() {
                   <LogOut size={12} />
                 </button>
               </div>
-            ) : (
-              <button
-                onClick={() => {
-                  setAuthModalMode('login')
-                  setAuthModalOpen(true)
-                }}
-                className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium tracking-wider uppercase border border-[#b8860b]/30 hover:border-[#d4a017] transition-all ${
-                  isDark ? 'text-neutral-300 hover:text-white' : 'text-neutral-700 hover:text-black'
-                }`}
-              >
-                <User size={14} className="text-[#d4a017]" />
-                <span>Sign In</span>
-              </button>
             )}
 
             <button
@@ -300,7 +284,7 @@ export default function Navbar() {
                 )
               })}
 
-              {user ? (
+              {user && (
                 <div className="flex items-center justify-between px-4 py-3 bg-[#b8860b]/10 border border-[#b8860b]/30 text-xs my-2">
                   <span className={`font-medium flex items-center gap-1.5 ${isDark ? 'text-white' : 'text-neutral-900'}`}>
                     <User size={13} className="text-[#d4a017]" />
@@ -317,18 +301,6 @@ export default function Navbar() {
                     Logout
                   </button>
                 </div>
-              ) : (
-                <button
-                  onClick={() => {
-                    setIsOpen(false)
-                    setAuthModalMode('login')
-                    setAuthModalOpen(true)
-                  }}
-                  className="w-full py-2.5 my-2 border border-[#b8860b]/40 text-[#d4a017] text-xs uppercase tracking-wider font-semibold flex items-center justify-center gap-2"
-                >
-                  <User size={14} />
-                  Sign In / Sign Up
-                </button>
               )}
 
               <Link
@@ -344,13 +316,6 @@ export default function Navbar() {
           </div>
         )}
 
-        {/* Login & Signup Modal */}
-        <AuthModal
-          isOpen={authModalOpen}
-          defaultMode={authModalMode}
-          onClose={() => setAuthModalOpen(false)}
-          onAuthSuccess={(u) => setUser(u)}
-        />
       </nav>
 
       {/* Global Smart Search Modal */}

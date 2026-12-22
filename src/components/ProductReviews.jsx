@@ -142,7 +142,7 @@ export default function ProductReviews({ productId, productName }) {
                   <span className="w-12 text-[11px] shrink-0 group-hover:text-[#d4a017]">
                     {s} Stars
                   </span>
-                  <div className="flex-1 h-2 bg-neutral-800/40 rounded-none overflow-hidden relative border border-[#b8860b]/15">
+                  <div className="flex-1 h-2 bg-neutral-800/40 rounded-full overflow-hidden relative border border-[#b8860b]/15">
                     <div
                       className="h-full bg-gradient-to-r from-[#b8860b] to-[#d4a017] transition-all duration-500"
                       style={{ width: `${pct}%` }}

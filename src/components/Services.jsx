@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
+import { useTheme } from '../hooks/useTheme'
 import {
   Shirt, Gem, Scissors, Star,
   Package, Truck, RotateCcw, Shield
 } from 'lucide-react'
 import { fetchProducts, getLocalProducts } from '../utils/productsStore'
-import { askPriceWhatsappUrl, asksPriceOnWhatsapp } from '../utils/productPrice'
+import { askPriceWhatsappUrl, asksPriceOnWhatsapp, productShareUrl } from '../utils/productPrice'
 
 const benefits = [
   { icon: Scissors, label: 'Master Tailoring' },
@@ -20,6 +21,8 @@ const benefits = [
 
 export default function Services() {
   const [ref, isVisible] = useScrollReveal(0.05)
+  const { theme } = useTheme()
+  const isDark = theme === 'dark'
   const [products, setProducts] = useState(() => getLocalProducts())
   const [selectedCategory, setSelectedCategory] = useState('All')
 
@@ -89,7 +92,7 @@ export default function Services() {
               id={`product-${product.id}`}
             >
               {/* Image */}
-              <div className="relative h-72 overflow-hidden bg-[#171410]">
+              <div className={`relative h-72 overflow-hidden ${isDark ? 'bg-[#171410]' : 'bg-neutral-100'}`}>
                 <img
                   src={product.image || '/collection-formal.jpg'}
                   alt={product.name}
@@ -151,7 +154,7 @@ export default function Services() {
                 <div className="flex items-center justify-between">
                   {asksPriceOnWhatsapp(product) ? (
                     <a
-                      href={askPriceWhatsappUrl(product.name)}
+                      href={askPriceWhatsappUrl(product.name, productShareUrl(product))}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="font-serif text-[#25D366] font-bold text-sm hover:underline"

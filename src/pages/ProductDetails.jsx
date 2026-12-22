@@ -8,7 +8,7 @@ import { getReviewsSummary } from '../utils/reviewsStore'
 import PageHeader from '../components/PageHeader'
 import ImageZoomViewer from '../components/ImageZoomViewer'
 import ProductReviews from '../components/ProductReviews'
-import { askPriceMessage, askPriceWhatsappUrl, asksPriceOnWhatsapp } from '../utils/productPrice'
+import { askPriceMessage, askPriceWhatsappUrl, asksPriceOnWhatsapp, productShareUrl } from '../utils/productPrice'
 
 const WHATSAPP_NUMBER = '923247201988'
 const DEFAULT_SIZES = ['S', 'M', 'L', 'XL', 'XXL', 'Custom']
@@ -111,9 +111,13 @@ export default function ProductDetails() {
   }
 
   const hidePrice = asksPriceOnWhatsapp(product)
+  const productLink = productShareUrl(product)
+  const orderMessage = `Hi! I would like to order ${product.name} (Size: ${selectedSize}${selectedColor ? `, Color: ${selectedColor}` : ''}, ${product.price}).`
   const whatsappText = hidePrice
-    ? askPriceMessage(product.name)
-    : `Hi! I would like to order ${product.name} (Size: ${selectedSize}${selectedColor ? `, Color: ${selectedColor}` : ''}, ${product.price}).`
+    ? askPriceMessage(product.name, productLink)
+    : productLink
+    ? `${orderMessage}\n${productLink}`
+    : orderMessage
 
   return (
     <>
@@ -209,7 +213,7 @@ export default function ProductDetails() {
               </h2>
               {hidePrice ? (
                 <a
-                  href={askPriceWhatsappUrl(product.name)}
+                  href={askPriceWhatsappUrl(product.name, productLink)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-3 inline-flex items-center gap-2 text-lg font-serif font-bold text-[#25D366] hover:underline"
@@ -295,7 +299,7 @@ export default function ProductDetails() {
 
               <div className="mt-8 space-y-3">
                 <a
-                  href={hidePrice ? askPriceWhatsappUrl(product.name) : `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappText)}`}
+                  href={hidePrice ? askPriceWhatsappUrl(product.name, productLink) : `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappText)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-4 bg-gradient-to-r from-[#b8860b] to-[#d4a017] text-[#0d0b09] text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2 shadow-lg shadow-[#b8860b]/20 hover:brightness-110 transition-all"

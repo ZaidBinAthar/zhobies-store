@@ -20,6 +20,7 @@ import ProductImage from "../components/ProductImage";
 import {
   askPriceWhatsappUrl,
   asksPriceOnWhatsapp,
+  productShareUrl,
 } from "../utils/productPrice";
 
 const WHATSAPP_NUMBER = "923247201988";
@@ -127,42 +128,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── 3. Products Navigation CTA ── */}
-      <section className="py-14 md:py-20 relative">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <div className="inline-flex items-center gap-3 mb-3">
-            <div className="h-px w-8 bg-[#b8860b]" />
-            <span className="text-[#b8860b] text-xs tracking-[0.3em] uppercase font-semibold">
-              Our Catalog
-            </span>
-            <div className="h-px w-8 bg-[#b8860b]" />
-          </div>
-          <h2
-            className={`font-serif text-3xl sm:text-4xl font-bold mb-4 ${isDark ? "text-white" : "text-neutral-900"}`}
-          >
-            Explore Our <span className="gradient-text">Products</span>
-          </h2>
-          <p
-            className={`text-sm max-w-xl mx-auto mb-8 ${isDark ? "text-neutral-400" : "text-neutral-600"}`}
-          >
-            Browse our full selection of bespoke formal, traditional, and casual
-            garments crafted for distinction.
-          </p>
-          <Link
-            to="/products"
-            className="inline-flex items-center gap-2.5 px-8 py-4 bg-gradient-to-r from-[#b8860b] to-[#d4a017] text-white text-xs font-bold uppercase tracking-[0.2em] hover:shadow-lg hover:shadow-[#b8860b]/25 transition-all duration-300 group"
-          >
-            <ShoppingBag size={16} />
-            <span>Show Products</span>
-            <ArrowRight
-              size={16}
-              className="transition-transform group-hover:translate-x-1"
-            />
-          </Link>
-        </div>
-      </section>
-
-      {/* ── 4. Curated Bestsellers Showcase ── */}
+      {/* ── 3. Curated Bestsellers Showcase ── */}
       <section
         className={`py-20 md:py-24 border-y transition-colors duration-300 ${
           isDark
@@ -198,7 +164,10 @@ export default function Home() {
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {featuredProducts.map((product) => (
+            {featuredProducts.map((product) => {
+              const shareLink = productShareUrl(product)
+              const orderMessage = `Hi! I would like to order the ${product.name} (${product.price}).`
+              return (
               <div
                 key={product.id}
                 className={`group border transition-all duration-300 flex flex-col justify-between ${
@@ -208,7 +177,7 @@ export default function Home() {
                 }`}
               >
                 <div>
-                  <div className="relative h-64 overflow-hidden bg-neutral-900">
+                  <div className={`relative h-64 overflow-hidden ${isDark ? "bg-neutral-900" : "bg-neutral-100"}`}>
                     <ProductImage
                       src={product.image}
                       alt={product.name}
@@ -244,7 +213,7 @@ export default function Home() {
 
                     {asksPriceOnWhatsapp(product) ? (
                       <a
-                        href={askPriceWhatsappUrl(product.name)}
+                        href={askPriceWhatsappUrl(product.name, shareLink)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 text-[#25D366] font-semibold text-sm mt-2 hover:underline"
@@ -278,8 +247,10 @@ export default function Home() {
                   <a
                     href={
                       asksPriceOnWhatsapp(product)
-                        ? askPriceWhatsappUrl(product.name)
-                        : `https://wa.me/${WHATSAPP_NUMBER}?text=Hi!%20I%20would%20like%20to%20order%20the%20${encodeURIComponent(product.name)}%20(${encodeURIComponent(product.price)}).`
+                        ? askPriceWhatsappUrl(product.name, shareLink)
+                        : `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                            shareLink ? `${orderMessage}\n${shareLink}` : orderMessage
+                          )}`
                     }
                     target="_blank"
                     rel="noopener noreferrer"
@@ -289,7 +260,8 @@ export default function Home() {
                   </a>
                 </div>
               </div>
-            ))}
+              )
+            })}
           </div>
 
           <div className="mt-12 text-center">
@@ -301,6 +273,41 @@ export default function Home() {
               <span>Browse All Ready-to-Wear Products</span>
             </Link>
           </div>
+        </div>
+      </section>
+
+      {/* ── 4. Products Navigation CTA ── */}
+      <section className="py-14 md:py-20 relative">
+        <div className="max-w-4xl mx-auto px-6 text-center">
+          <div className="inline-flex items-center gap-3 mb-3">
+            <div className="h-px w-8 bg-[#b8860b]" />
+            <span className="text-[#b8860b] text-xs tracking-[0.3em] uppercase font-semibold">
+              Our Catalog
+            </span>
+            <div className="h-px w-8 bg-[#b8860b]" />
+          </div>
+          <h2
+            className={`font-serif text-3xl sm:text-4xl font-bold mb-4 ${isDark ? "text-white" : "text-neutral-900"}`}
+          >
+            Explore Our <span className="gradient-text">Products</span>
+          </h2>
+          <p
+            className={`text-sm max-w-xl mx-auto mb-8 ${isDark ? "text-neutral-400" : "text-neutral-600"}`}
+          >
+            Browse our full selection of bespoke formal, traditional, and casual
+            garments crafted for distinction.
+          </p>
+          <Link
+            to="/products"
+            className="inline-flex items-center gap-2.5 px-8 py-4 bg-gradient-to-r from-[#b8860b] to-[#d4a017] text-white text-xs font-bold uppercase tracking-[0.2em] hover:shadow-lg hover:shadow-[#b8860b]/25 transition-all duration-300 group"
+          >
+            <ShoppingBag size={16} />
+            <span>Show Products</span>
+            <ArrowRight
+              size={16}
+              className="transition-transform group-hover:translate-x-1"
+            />
+          </Link>
         </div>
       </section>
     </div>
