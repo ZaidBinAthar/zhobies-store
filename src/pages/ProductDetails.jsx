@@ -117,17 +117,7 @@ export default function ProductDetails() {
 
   return (
     <>
-      <PageHeader
-        badge={`${product.category} Product`}
-        title={product.name}
-        description={product.description}
-        breadcrumbs={[
-          { name: 'Products', href: '/products' },
-          { name: product.name },
-        ]}
-      />
-
-      <main className="max-w-7xl mx-auto px-6 py-10 sm:py-14">
+      <main className="max-w-7xl mx-auto px-6 py-10 pt-32 sm:py-14 sm:pt-36">
         <Link
           to="/products"
           className={`inline-flex items-center gap-2 mb-7 text-xs uppercase tracking-wider font-semibold transition-colors ${
