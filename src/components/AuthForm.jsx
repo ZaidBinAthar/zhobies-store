@@ -11,6 +11,7 @@ import {
   ArrowLeft,
   RefreshCw,
 } from 'lucide-react'
+import { useTheme } from '../hooks/useTheme'
 import { login, signup, sendOtp, loginWithGoogle } from '../utils/authService'
 import GoogleSignInButton from './GoogleSignInButton'
 
@@ -23,6 +24,9 @@ import GoogleSignInButton from './GoogleSignInButton'
  * left uncontrolled (the modal passes `defaultMode` and manages it internally).
  */
 export default function AuthForm({ mode: modeProp, defaultMode = 'login', onModeChange, onSuccess }) {
+  const { theme } = useTheme()
+  const isDark = theme === 'dark'
+
   const [internalMode, setInternalMode] = useState(modeProp || defaultMode)
   const mode = modeProp ?? internalMode
 
@@ -229,42 +233,82 @@ export default function AuthForm({ mode: modeProp, defaultMode = 'login', onMode
     if (message) setError(message)
   }, [])
 
+  // ── Theme-aware style tokens ──────────────────────────────────
+  const headingClass = isDark ? 'text-white' : 'text-neutral-900'
+  const subClass = isDark ? 'text-neutral-400' : 'text-neutral-500'
+  const labelClass = `block text-[11px] font-semibold uppercase tracking-[0.15em] mb-2 ${
+    isDark ? 'text-neutral-400' : 'text-neutral-500'
+  }`
+  const inputClass = `w-full rounded-xl pl-11 pr-10 py-3 text-sm transition-all border focus:outline-none focus:ring-2 ${
+    isDark
+      ? 'bg-[#171410] border-[#b8860b]/25 text-white placeholder-neutral-600 focus:border-[#d4a017] focus:ring-[#d4a017]/25'
+      : 'bg-[#faf8f5] border-[#b8860b]/25 text-neutral-900 placeholder-neutral-400 focus:border-[#b8860b] focus:ring-[#b8860b]/20'
+  }`
+  const iconClass = `absolute left-3.5 top-1/2 -translate-y-1/2 ${
+    isDark ? 'text-neutral-500' : 'text-neutral-400'
+  }`
+  const otpClass = `w-full h-14 text-center text-xl font-bold font-mono rounded-xl transition-all border focus:outline-none focus:ring-2 ${
+    isDark
+      ? 'bg-[#171410] border-[#b8860b]/25 text-white focus:border-[#d4a017] focus:ring-[#d4a017]/25'
+      : 'bg-[#faf8f5] border-[#b8860b]/25 text-neutral-900 focus:border-[#b8860b] focus:ring-[#b8860b]/20'
+  }`
+  const primaryBtn =
+    'w-full py-3.5 rounded-full text-xs font-semibold uppercase tracking-[0.2em] text-white bg-gradient-to-r from-[#b8860b] to-[#d4a017] hover:from-[#c9941a] hover:to-[#e0b02a] shadow-lg shadow-[#b8860b]/30 hover:shadow-[#b8860b]/40 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:shadow-none cursor-pointer'
+  const ghostBtn = `text-xs flex items-center gap-1.5 transition-colors cursor-pointer ${
+    isDark ? 'text-neutral-400 hover:text-white' : 'text-neutral-500 hover:text-neutral-900'
+  }`
+  const dividerLine = isDark ? 'bg-[#b8860b]/20' : 'bg-[#b8860b]/25'
+  const footerBorder = isDark ? 'border-[#b8860b]/15' : 'border-[#b8860b]/20'
+
   return (
     <>
+      {/* Decorative accent */}
+      <div className="h-1 w-16 mx-auto rounded-full bg-gradient-to-r from-[#b8860b] to-[#d4a017] mb-5" />
+
       {/* Header */}
-      <div className="text-center mb-6">
-        <div className="w-12 h-12 mx-auto border border-[#b8860b]/50 flex items-center justify-center mb-3">
+      <div className="text-center mb-7">
+        <div
+          className={`w-14 h-14 mx-auto rounded-2xl flex items-center justify-center mb-4 border shadow-inner ${
+            isDark
+              ? 'bg-gradient-to-br from-[#b8860b]/20 to-transparent border-[#b8860b]/40'
+              : 'bg-gradient-to-br from-[#b8860b]/15 to-transparent border-[#b8860b]/30'
+          }`}
+        >
           {step === 'otp' ? (
-            <KeyRound size={20} className="text-[#d4a017]" />
+            <KeyRound size={22} className="text-[#d4a017]" />
           ) : (
-            <Lock size={20} className="text-[#d4a017]" />
+            <Lock size={22} className="text-[#d4a017]" />
           )}
         </div>
-        <h2 className="font-serif text-2xl font-bold text-white tracking-wide">
+        <h2 className={`font-serif text-2xl font-bold tracking-wide ${headingClass}`}>
           {mode === 'signup'
             ? step === 'otp'
               ? 'Verify Your Email'
               : 'Create an Account'
             : 'Welcome Back'}
         </h2>
-        <p className="text-neutral-400 text-xs mt-1">
+        <p className={`text-xs mt-1.5 ${subClass}`}>
           {mode === 'signup'
             ? step === 'otp'
               ? `Enter the 6-digit verification code sent to ${email}`
               : 'Sign up to manage your orders & profile on BinAfzal Wears'
-            : 'Sign in with your Neon database credentials'}
+            : 'Sign in to your BinAfzal Wears account'}
         </p>
       </div>
 
       {/* Alert Messages */}
       {error && (
-        <div className="mb-4 p-3 bg-red-500/15 border border-red-500/30 text-red-400 text-xs flex items-center gap-2">
+        <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-xs flex items-center gap-2">
           <AlertCircle size={15} className="shrink-0" />
           <span>{error}</span>
         </div>
       )}
       {success && (
-        <div className="mb-4 p-3 bg-green-500/15 border border-green-500/30 text-green-400 text-xs flex items-center gap-2">
+        <div
+          className={`mb-4 p-3 rounded-xl bg-green-500/10 border border-green-500/30 text-xs flex items-center gap-2 ${
+            isDark ? 'text-green-400' : 'text-green-700'
+          }`}
+        >
           <CheckCircle size={15} className="shrink-0" />
           <span>{success}</span>
         </div>
@@ -276,9 +320,7 @@ export default function AuthForm({ mode: modeProp, defaultMode = 'login', onMode
           /* ──────────────── STEP 2: OTP Verification Screen ──────────────── */
           <div className="space-y-5">
             <div>
-              <label className="block text-center text-[11px] uppercase tracking-wider text-neutral-400 mb-3">
-                6-Digit Verification Code
-              </label>
+              <label className={`${labelClass} text-center block`}>6-Digit Verification Code</label>
               <div className="flex justify-between gap-2">
                 {otp.map((digit, idx) => (
                   <input
@@ -291,23 +333,23 @@ export default function AuthForm({ mode: modeProp, defaultMode = 'login', onMode
                     onChange={(e) => handleOtpChange(idx, e.target.value)}
                     onKeyDown={(e) => handleOtpKeyDown(idx, e)}
                     onPaste={handleOtpPaste}
-                    className="w-12 h-13 text-center text-xl font-bold font-mono bg-[#171410] border border-[#b8860b]/35 text-white focus:outline-none focus:border-[#d4a017] focus:ring-1 focus:ring-[#d4a017] transition-all"
+                    className={otpClass}
                   />
                 ))}
               </div>
-              <p className="text-neutral-500 text-[11px] text-center mt-2">
-                Code expires in <span className="text-[#d4a017]">5 minutes</span>
+              <p className={`text-[11px] text-center mt-3 ${subClass}`}>
+                Code expires in <span className="text-[#d4a017] font-semibold">5 minutes</span>
               </p>
             </div>
 
-            <div className="flex items-center justify-between pt-2">
+            <div className="flex items-center justify-between pt-1">
               <button
                 type="button"
                 onClick={() => {
                   setStep('form')
                   setError('')
                 }}
-                className="text-xs text-neutral-400 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+                className={ghostBtn}
               >
                 <ArrowLeft size={14} /> Back to Edit
               </button>
@@ -316,7 +358,7 @@ export default function AuthForm({ mode: modeProp, defaultMode = 'login', onMode
                 type="button"
                 disabled={cooldown > 0 || resending}
                 onClick={() => handleRequestOtp(true)}
-                className="text-xs text-[#d4a017] hover:underline disabled:opacity-50 disabled:no-underline flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="text-xs text-[#b8860b] hover:text-[#d4a017] hover:underline disabled:opacity-50 disabled:no-underline flex items-center gap-1.5 transition-colors cursor-pointer font-medium"
               >
                 {resending ? (
                   <>
@@ -335,7 +377,7 @@ export default function AuthForm({ mode: modeProp, defaultMode = 'login', onMode
             <button
               type="submit"
               disabled={loading || otp.join('').length !== 6}
-              className="w-full py-3 bg-[#b8860b] hover:bg-[#d4a017] text-white text-xs uppercase tracking-widest font-semibold transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-lg shadow-[#b8860b]/20 rounded-full"
+              className={primaryBtn}
             >
               {loading ? (
                 <>
@@ -355,79 +397,74 @@ export default function AuthForm({ mode: modeProp, defaultMode = 'login', onMode
           <>
             {mode === 'signup' && (
               <div>
-                <label className="block text-[11px] uppercase tracking-wider text-neutral-400 mb-1">
-                  Full Name
-                </label>
+                <label className={labelClass}>Full Name</label>
                 <div className="relative">
+                  <User size={16} className={iconClass} />
                   <input
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g. John Doe"
-                    className="w-full bg-[#171410] border border-[#b8860b]/25 px-3.5 py-2.5 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#d4a017] transition-all"
+                    className={inputClass}
                   />
                 </div>
               </div>
             )}
 
             <div>
-              <label className="block text-[11px] uppercase tracking-wider text-neutral-400 mb-1">
+              <label className={labelClass}>
                 Username <span className="text-[#d4a017]">*</span>
               </label>
               <div className="relative">
+                <User size={16} className={iconClass} />
                 <input
                   type="text"
                   required
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder={mode === 'signup' ? 'Choose username' : 'Enter username or email'}
-                  className="w-full bg-[#171410] border border-[#b8860b]/25 px-3.5 py-2.5 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#d4a017] transition-all"
+                  placeholder={mode === 'signup' ? 'Choose a username' : 'Username or email'}
+                  className={inputClass}
                 />
-                <User size={14} className="absolute right-3 top-3 text-neutral-500" />
               </div>
             </div>
 
             {mode === 'signup' && (
               <div>
-                <label className="block text-[11px] uppercase tracking-wider text-neutral-400 mb-1">
+                <label className={labelClass}>
                   Email Address <span className="text-[#d4a017]">*</span>
                 </label>
                 <div className="relative">
+                  <Mail size={16} className={iconClass} />
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full bg-[#171410] border border-[#b8860b]/25 px-3.5 py-2.5 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#d4a017] transition-all"
+                    className={inputClass}
                   />
-                  <Mail size={14} className="absolute right-3 top-3 text-neutral-500" />
                 </div>
               </div>
             )}
 
             <div>
-              <label className="block text-[11px] uppercase tracking-wider text-neutral-400 mb-1">
+              <label className={labelClass}>
                 Password <span className="text-[#d4a017]">*</span>
               </label>
               <div className="relative">
+                <Lock size={16} className={iconClass} />
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="At least 6 characters"
-                  className="w-full bg-[#171410] border border-[#b8860b]/25 px-3.5 py-2.5 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#d4a017] transition-all"
+                  className={inputClass}
                 />
-                <Lock size={14} className="absolute right-3 top-3 text-neutral-500" />
               </div>
             </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full mt-2 py-3 bg-[#b8860b] hover:bg-[#d4a017] text-white text-xs uppercase tracking-widest font-semibold transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-lg shadow-[#b8860b]/20 rounded-full"
-            >
+            <button type="submit" disabled={loading} className={`${primaryBtn} !mt-6`}>
               {loading ? (
                 <>
                   <Loader2 size={15} className="animate-spin" />
@@ -445,9 +482,9 @@ export default function AuthForm({ mode: modeProp, defaultMode = 'login', onMode
 
             {/* Divider + Google Sign-In */}
             <div className="flex items-center gap-3 pt-1">
-              <span className="h-px flex-1 bg-[#b8860b]/20" />
-              <span className="text-[10px] uppercase tracking-widest text-neutral-500">or</span>
-              <span className="h-px flex-1 bg-[#b8860b]/20" />
+              <span className={`h-px flex-1 ${dividerLine}`} />
+              <span className={`text-[10px] uppercase tracking-widest ${subClass}`}>or</span>
+              <span className={`h-px flex-1 ${dividerLine}`} />
             </div>
 
             <GoogleSignInButton
@@ -456,9 +493,9 @@ export default function AuthForm({ mode: modeProp, defaultMode = 'login', onMode
               disabled={loading}
             />
 
-            <p className="text-[10px] text-center text-neutral-500 leading-relaxed">
-              Secure Google sign-in. Your ID token is verified on our server and a private
-              httpOnly session cookie is stored — passwords are never shared with us.
+            <p className={`text-[10px] text-center leading-relaxed ${subClass}`}>
+              Secure Google sign-in — your ID token is verified on our server and a private
+              httpOnly session cookie is stored. Your password is never shared with us.
             </p>
           </>
         )}
@@ -466,14 +503,14 @@ export default function AuthForm({ mode: modeProp, defaultMode = 'login', onMode
 
       {/* Mode Switcher */}
       {step === 'form' && (
-        <div className="mt-6 pt-4 border-t border-[#b8860b]/15 text-center text-xs text-neutral-400">
+        <div className={`mt-6 pt-5 border-t text-center text-xs ${footerBorder} ${subClass}`}>
           {mode === 'signup' ? (
             <>
               Already have an account?{' '}
               <button
                 type="button"
                 onClick={() => switchMode('login')}
-                className="text-[#d4a017] hover:underline font-medium cursor-pointer"
+                className="text-[#b8860b] hover:text-[#d4a017] hover:underline font-semibold cursor-pointer"
               >
                 Sign In
               </button>
@@ -484,7 +521,7 @@ export default function AuthForm({ mode: modeProp, defaultMode = 'login', onMode
               <button
                 type="button"
                 onClick={() => switchMode('signup')}
-                className="text-[#d4a017] hover:underline font-medium cursor-pointer"
+                className="text-[#b8860b] hover:text-[#d4a017] hover:underline font-semibold cursor-pointer"
               >
                 Create one
               </button>
