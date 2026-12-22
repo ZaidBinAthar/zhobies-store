@@ -13,6 +13,7 @@ import Products from './pages/Products'
 import ProductDetails from './pages/ProductDetails'
 import About from './pages/About'
 import Contact from './pages/Contact'
+import AuthPage from './pages/AuthPage'
 import Admin from './pages/Admin'
 import NotFound from './pages/NotFound'
 
@@ -106,6 +107,8 @@ export default function App() {
               <Route path="/products/:productId" element={<ProductDetails />} />
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/login" element={<AuthPage defaultMode="login" />} />
+              <Route path="/signup" element={<AuthPage defaultMode="signup" />} />
               <Route path="*" element={<NotFound />} />
             </Route>
 

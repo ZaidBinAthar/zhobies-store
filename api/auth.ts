@@ -31,9 +31,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const webResponse = await authHandler(webReq);
 
+  // Forward all headers, preserving multiple Set-Cookie values (session cookies).
+  const setCookies =
+    typeof webResponse.headers.getSetCookie === "function"
+      ? webResponse.headers.getSetCookie()
+      : [];
   webResponse.headers.forEach((value, key) => {
+    if (key.toLowerCase() === "set-cookie") return;
     res.setHeader(key, value);
   });
+  if (setCookies.length > 0) {
+    res.setHeader("set-cookie", setCookies);
+  }
 
   const resText = await webResponse.text();
   res.status(webResponse.status).send(resText);

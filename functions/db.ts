@@ -98,6 +98,39 @@ export async function initDatabase() {
     ALTER TABLE users ADD COLUMN IF NOT EXISTS is_verified BOOLEAN DEFAULT FALSE
   `;
 
+  // Google Sign-In users have no password, so relax the NOT NULL constraint.
+  await sql`
+    ALTER TABLE users ALTER COLUMN password_hash DROP NOT NULL
+  `;
+
+  await sql`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS google_id VARCHAR(255)
+  `;
+
+  await sql`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT
+  `;
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS sessions (
+      id SERIAL PRIMARY KEY,
+      token VARCHAR(255) UNIQUE NOT NULL,
+      user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+      expires_at TIMESTAMP WITH TIME ZONE NOT NULL
+    )
+  `;
+
+  await sql`
+    CREATE INDEX IF NOT EXISTS idx_sessions_token
+    ON sessions (token)
+  `;
+
+  await sql`
+    CREATE INDEX IF NOT EXISTS idx_sessions_expires
+    ON sessions (expires_at)
+  `;
+
   await sql`
     CREATE TABLE IF NOT EXISTS email_otps (
       id SERIAL PRIMARY KEY,

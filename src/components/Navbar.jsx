@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { useTheme } from '../hooks/useTheme'
 import { useCompany } from '../hooks/useCompany'
-import { getCurrentUser, logout as authLogout } from '../utils/authService'
+import { getCurrentUser, logout as authLogout, fetchSession } from '../utils/authService'
 import SmartSearchModal from './SmartSearchModal'
 
 const navLinks = [
@@ -39,6 +39,17 @@ export default function Navbar() {
     }
     window.addEventListener('auth_user_changed', handleAuthChange)
     return () => window.removeEventListener('auth_user_changed', handleAuthChange)
+  }, [])
+
+  // Restore the secure httpOnly cookie session on load
+  useEffect(() => {
+    let active = true
+    fetchSession().then((restored) => {
+      if (active && restored) setUser(restored)
+    })
+    return () => {
+      active = false
+    }
   }, [])
 
   // Global Ctrl+K / Cmd+K shortcut for Smart Search
@@ -186,6 +197,22 @@ export default function Navbar() {
               </div>
             )}
 
+            {/* Sign In Entry (only shown when signed out) */}
+            {!user && (
+              <Link
+                to="/login"
+                className={`flex items-center gap-2 px-4 py-2 text-xs border transition-all rounded-full ${
+                  isDark
+                    ? 'border-[#b8860b]/30 text-neutral-300 hover:text-white hover:border-[#d4a017] hover:bg-[#b8860b]/10'
+                    : 'border-[#b8860b]/30 text-neutral-700 hover:text-black hover:border-[#d4a017] hover:bg-[#b8860b]/5'
+                }`}
+                id="nav-sign-in"
+              >
+                <User size={14} className="text-[#d4a017]" />
+                <span>Sign In</span>
+              </Link>
+            )}
+
             <button
               onClick={toggleTheme}
               className={`p-2.5 transition-all duration-200 border border-transparent hover:border-[#b8860b]/30 ${
@@ -301,6 +328,22 @@ export default function Navbar() {
                     Logout
                   </button>
                 </div>
+              )}
+
+              {!user && (
+                <Link
+                  to="/login"
+                  onClick={() => setIsOpen(false)}
+                  className={`flex items-center justify-center gap-2 py-3 mt-1 border text-xs font-medium tracking-wide rounded-full transition-all ${
+                    isDark
+                      ? 'border-[#b8860b]/30 text-neutral-300 hover:text-white hover:border-[#d4a017]'
+                      : 'border-[#b8860b]/30 text-neutral-700 hover:text-black hover:border-[#d4a017]'
+                  }`}
+                  id="mobile-nav-sign-in"
+                >
+                  <User size={14} className="text-[#d4a017]" />
+                  <span>Sign In / Sign Up</span>
+                </Link>
               )}
 
               <Link

@@ -19,12 +19,13 @@ async function sha256Hex(text) {
 }
 
 /**
- * Robust JSON fetch wrapper that guards against empty bodies and unexpected HTML responses
+ * Robust JSON fetch wrapper that guards against empty bodies and unexpected HTML responses.
+ * Sends cookies (credentials: 'include') so the httpOnly session cookie works.
  */
 async function safeFetchJson(url, options) {
   let res
   try {
-    res = await fetch(url, options)
+    res = await fetch(url, { credentials: 'include', ...options })
   } catch (netErr) {
     throw new Error(`Unable to reach the auth server: ${netErr.message || 'Network error'}`)
   }
@@ -60,7 +61,7 @@ export async function ensureUsersTable() {
         id SERIAL PRIMARY KEY,
         username VARCHAR(100) UNIQUE NOT NULL,
         email VARCHAR(255) UNIQUE NOT NULL,
-        password_hash VARCHAR(255) NOT NULL,
+        password_hash VARCHAR(255),
         role VARCHAR(50) DEFAULT 'user',
         full_name VARCHAR(255),
         created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
@@ -253,4 +254,58 @@ export async function login({ usernameOrEmail, password }) {
 
 export function logout() {
   saveCurrentUser(null)
+  // Clear the httpOnly session cookie on the server (best-effort).
+  try {
+    fetch(API_CONFIG.auth, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'logout' }),
+    }).catch(() => {})
+  } catch {
+    // Ignore network errors on logout
+  }
+}
+
+/**
+ * Sign in / sign up with a Google ID token (credential) issued by Google
+ * Identity Services. The server verifies the token and sets a session cookie.
+ */
+export async function loginWithGoogle(credential) {
+  if (!credential) {
+    throw new Error('Missing Google credential.')
+  }
+
+  const data = await safeFetchJson(API_CONFIG.auth, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'google', credential }),
+  })
+
+  if (data.user) {
+    saveCurrentUser(data.user)
+  }
+
+  return data
+}
+
+/**
+ * Restore the signed-in user from the secure httpOnly session cookie.
+ * Returns the user object when a valid session exists, otherwise null.
+ */
+export async function fetchSession() {
+  try {
+    const data = await safeFetchJson(API_CONFIG.auth, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'session' }),
+    })
+    if (data.user) {
+      saveCurrentUser(data.user)
+      return data.user
+    }
+  } catch {
+    // No active session (401) or auth server unreachable — ignore.
+  }
+  return null
 }
