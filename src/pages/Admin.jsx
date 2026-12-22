@@ -8,7 +8,7 @@ import {
   ShoppingBag, Package, CheckCircle, Clock,
   Shirt, ArrowLeft, Star, MapPin, Plus, Edit3, Trash2, X, Check, Image as ImageIcon, Upload,
   Settings, Building, Save, Sun, Moon, Sparkles,
-  Users, KeyRound, ShieldAlert, CheckCircle2
+  Users, KeyRound, ShieldAlert, CheckCircle2, LayoutGrid, List
 } from 'lucide-react'
 import {
   fetchProducts,
@@ -941,6 +941,8 @@ export default function Admin() {
   const [selectedProduct, setSelectedProduct] = useState(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [productCategoryFilter, setProductCategoryFilter] = useState('All')
+  // Admin product view: 'list' (default) or 'grid'
+  const [productViewMode, setProductViewMode] = useState('list')
 
   // Load company settings by companyId
   const loadCompanyData = async (companyId = selectedCompanyId) => {
@@ -1323,18 +1325,48 @@ export default function Admin() {
                 ))}
               </div>
 
-              {/* Add Product Button */}
-              <button
-                onClick={() => {
-                  setSelectedProduct(null)
-                  setIsModalOpen(true)
-                }}
-                className="btn-primary !py-2.5 !px-5 text-xs flex items-center gap-2 cursor-pointer"
-                id="add-product-btn"
-              >
-                <Plus size={15} />
-                Add New Product
-              </button>
+              {/* View Toggle + Add Product Button */}
+              <div className="flex items-center gap-3">
+                <div className={`flex items-center border ${isDark ? 'border-[#b8860b]/25' : 'border-[#b8860b]/30 bg-white'}`}>
+                  <button
+                    onClick={() => setProductViewMode('list')}
+                    className={`p-2 transition-colors cursor-pointer ${
+                      productViewMode === 'list'
+                        ? 'bg-[#b8860b] text-white'
+                        : isDark ? 'text-neutral-400 hover:text-[#d4a017]' : 'text-neutral-500 hover:text-[#b8860b]'
+                    }`}
+                    title="List view"
+                    aria-label="List view"
+                    aria-pressed={productViewMode === 'list'}
+                  >
+                    <List size={15} />
+                  </button>
+                  <button
+                    onClick={() => setProductViewMode('grid')}
+                    className={`p-2 transition-colors cursor-pointer ${
+                      productViewMode === 'grid'
+                        ? 'bg-[#b8860b] text-white'
+                        : isDark ? 'text-neutral-400 hover:text-[#d4a017]' : 'text-neutral-500 hover:text-[#b8860b]'
+                    }`}
+                    title="Grid view"
+                    aria-label="Grid view"
+                    aria-pressed={productViewMode === 'grid'}
+                  >
+                    <LayoutGrid size={15} />
+                  </button>
+                </div>
+                <button
+                  onClick={() => {
+                    setSelectedProduct(null)
+                    setIsModalOpen(true)
+                  }}
+                  className="btn-primary !py-2.5 !px-5 text-xs flex items-center gap-2 cursor-pointer"
+                  id="add-product-btn"
+                >
+                  <Plus size={15} />
+                  Add New Product
+                </button>
+              </div>
             </div>
 
             {/* Products Table / Cards */}
@@ -1358,6 +1390,94 @@ export default function Admin() {
                   <Plus size={13} />
                   Add Product
                 </button>
+              </div>
+            ) : productViewMode === 'list' ? (
+              <div className="flex flex-col gap-3">
+                {displayProducts.map((p) => (
+                  <div
+                    key={p.id}
+                    className={`glass border border-[#b8860b]/20 flex items-center gap-4 p-3 group hover:border-[#b8860b]/50 transition-all ${
+                      isDark ? '' : 'bg-white/90 shadow-xs'
+                    }`}
+                  >
+                    <div className={`w-16 h-16 sm:w-20 sm:h-20 shrink-0 overflow-hidden ${isDark ? 'bg-[#171410]' : 'bg-neutral-100'}`}>
+                      <img
+                        src={p.image || '/collection-formal.jpg'}
+                        alt={p.name}
+                        className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                        onError={(e) => { e.currentTarget.src = '/collection-formal.jpg' }}
+                      />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {p.badge && (
+                          <span className="px-2 py-0.5 text-[9px] uppercase tracking-wider font-semibold bg-[#b8860b] text-white">
+                            {p.badge}
+                          </span>
+                        )}
+                        <span className={`px-2 py-0.5 text-[9px] uppercase tracking-wider font-semibold ${p.inStock !== false ? 'bg-green-950/80 text-green-300 border border-green-700/50' : 'bg-red-950/80 text-red-300 border border-red-700/50'
+                          }`}>
+                          {p.inStock !== false ? 'In Stock' : 'Sold Out'}
+                        </span>
+                        <span className={`text-[10px] uppercase tracking-wider ${isDark ? 'text-neutral-500' : 'text-neutral-600'}`}>
+                          ID: #{p.id}
+                        </span>
+                      </div>
+                      <h4 className={`font-serif font-bold text-base group-hover:text-[#d4a017] transition-colors line-clamp-1 mt-1 ${
+                        isDark ? 'text-white' : 'text-neutral-900'
+                      }`}>
+                        {p.name}
+                      </h4>
+                      <div className="flex items-center gap-3 mt-1 flex-wrap">
+                        <span className="text-[#d4a017] font-semibold text-sm">
+                          {p.priceOnWhatsapp ? 'Price on WhatsApp' : p.price}
+                        </span>
+                        <span className={`text-[10px] uppercase tracking-wider ${isDark ? 'text-neutral-500' : 'text-neutral-600'}`}>
+                          {p.category}
+                        </span>
+                        {Array.isArray(p.colors) && p.colors.length > 0 && (
+                          <div className="hidden sm:flex items-center gap-1.5">
+                            {p.colors.map((c, i) => (
+                              <div
+                                key={i}
+                                className="w-3 h-3 rounded-full border border-white/20"
+                                style={{ backgroundColor: c }}
+                                title={c}
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        onClick={() => {
+                          setSelectedProduct(p)
+                          setIsModalOpen(true)
+                        }}
+                        className={`p-1.5 border transition-colors cursor-pointer ${
+                          isDark
+                            ? 'border-[#b8860b]/20 text-[#d4a017] hover:bg-[#b8860b]/10'
+                            : 'border-[#b8860b]/30 text-[#b8860b] hover:bg-[#b8860b]/10 bg-white'
+                        }`}
+                        title="Edit Product"
+                      >
+                        <Edit3 size={13} />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteProduct(p.id, p.name)}
+                        className={`p-1.5 border border-red-500/20 text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer ${
+                          isDark ? '' : 'bg-white'
+                        }`}
+                        title="Delete Product"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">

@@ -7,6 +7,8 @@ import {
   X,
   Package,
   MessageCircle,
+  LayoutGrid,
+  List,
 } from 'lucide-react'
 import { useTheme } from '../hooks/useTheme'
 import { fetchProducts, getLocalProducts, getCachedProductsAsync, getStockLabel } from '../utils/productsStore'
@@ -36,6 +38,8 @@ export default function Products() {
   const [isSearchFocused, setIsSearchFocused] = useState(false)
   const [sortBy, setSortBy] = useState('featured') // 'featured', 'price-asc', 'price-desc', 'rating'
   const [inStockOnly, setInStockOnly] = useState(false)
+  // Storefront product view: 'grid' (default card view) or 'list'
+  const [viewMode, setViewMode] = useState('grid')
 
   const activeCategory = searchParams.get('category') || 'All'
   const searchContainerRef = useRef(null)
@@ -318,6 +322,36 @@ export default function Products() {
                 />
                 <span className={isDark ? 'text-neutral-400' : 'text-neutral-600'}>In Stock Only</span>
               </label>
+
+              {/* View Mode Toggle (icons only) */}
+              <div className={`flex items-center border ${isDark ? 'border-[#b8860b]/20' : 'border-[#b8860b]/30 bg-white'}`}>
+                <button
+                  onClick={() => setViewMode('grid')}
+                  title="Card view"
+                  aria-label="Card view"
+                  aria-pressed={viewMode === 'grid'}
+                  className={`p-2 transition-colors cursor-pointer ${
+                    viewMode === 'grid'
+                      ? 'bg-[#b8860b] text-white'
+                      : isDark ? 'text-neutral-400 hover:text-[#d4a017]' : 'text-neutral-500 hover:text-[#b8860b]'
+                  }`}
+                >
+                  <LayoutGrid size={15} />
+                </button>
+                <button
+                  onClick={() => setViewMode('list')}
+                  title="List view"
+                  aria-label="List view"
+                  aria-pressed={viewMode === 'list'}
+                  className={`p-2 transition-colors cursor-pointer ${
+                    viewMode === 'list'
+                      ? 'bg-[#b8860b] text-white'
+                      : isDark ? 'text-neutral-400 hover:text-[#d4a017]' : 'text-neutral-500 hover:text-[#b8860b]'
+                  }`}
+                >
+                  <List size={15} />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -409,6 +443,139 @@ export default function Products() {
             >
               Reset Filters
             </button>
+          </div>
+        ) : viewMode === 'list' ? (
+          <div className="flex flex-col gap-4">
+            {displayProducts.map((p) => {
+              const revSummary = getReviewsSummary(p.id)
+              const shareLink = productShareUrl(p)
+              const stockInfo = getStockLabel(p)
+              return (
+                <div
+                  key={p.id}
+                  className={`group border transition-all duration-300 flex items-center gap-4 p-3 ${
+                    isDark
+                      ? 'border-[#b8860b]/20 bg-[#120f0c] hover:border-[#b8860b]/60 shadow-xl'
+                      : 'border-[#b8860b]/20 bg-white hover:border-[#b8860b]/60 shadow-md'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => openProductPage(p, 'details')}
+                    aria-label={`View details for ${p.name}`}
+                    className={`relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 overflow-hidden cursor-pointer ${
+                      isDark ? 'bg-neutral-950' : 'bg-neutral-100'
+                    }`}
+                  >
+                    <ProductImage
+                      src={p.image}
+                      alt={p.name}
+                      className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                    />
+                    {p.badge && (
+                      <span className="absolute top-2 left-2 px-2 py-0.5 text-[9px] uppercase tracking-wider font-bold bg-[#b8860b] text-white shadow-md z-10">
+                        {p.badge}
+                      </span>
+                    )}
+                  </button>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <span className="text-[#b8860b] text-[10px] uppercase font-mono font-medium">ID: #{p.id}</span>
+                      <span
+                        className={`px-2 py-0.5 text-[9px] uppercase tracking-wider font-semibold border ${
+                          stockInfo
+                            ? stockInfo.tone === 'ok'
+                              ? 'bg-green-950/80 text-green-300 border-green-700/60'
+                              : stockInfo.tone === 'low'
+                                ? 'bg-amber-950/80 text-amber-300 border-amber-700/60'
+                                : 'bg-red-950/80 text-red-300 border-red-700/60'
+                            : p.inStock !== false
+                              ? 'bg-green-950/80 text-green-300 border-green-700/60'
+                              : 'bg-red-950/80 text-red-300 border-red-700/60'
+                        }`}
+                      >
+                        {stockInfo ? stockInfo.label : p.inStock !== false ? 'In Stock' : 'Made to Order'}
+                      </span>
+                      <button
+                        onClick={() => openProductPage(p, 'reviews')}
+                        className="flex items-center gap-1 text-[#d4a017] hover:underline cursor-pointer"
+                        title="View customer reviews"
+                      >
+                        <Star size={11} className="fill-[#d4a017]" />
+                        <span className="text-xs font-semibold">{revSummary.average || p.rating || 5}.0</span>
+                        <span className="text-neutral-500 text-[10px]">({revSummary.total || p.reviews || 30})</span>
+                      </button>
+                    </div>
+
+                    <h3
+                      onClick={() => openProductPage(p, 'details')}
+                      className={`font-serif font-bold text-lg line-clamp-1 mt-1 group-hover:text-[#d4a017] transition-colors cursor-pointer ${
+                        isDark ? 'text-white' : 'text-neutral-900'
+                      }`}
+                    >
+                      {p.name}
+                    </h3>
+
+                    <div className="flex items-center gap-3 mt-1 flex-wrap">
+                      {asksPriceOnWhatsapp(p) ? (
+                        <a
+                          href={askPriceWhatsappUrl(p.name, shareLink)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-[#25D366] font-semibold text-sm hover:underline"
+                        >
+                          <MessageCircle size={14} />
+                          Ask price on WhatsApp
+                        </a>
+                      ) : (
+                        <span className="text-[#d4a017] font-semibold text-base font-mono">{p.price}</span>
+                      )}
+                      <span className="text-[10px] uppercase tracking-wider text-neutral-500">{p.category}</span>
+                      {Array.isArray(p.colors) && p.colors.length > 0 && (
+                        <span className="hidden sm:flex items-center gap-1.5">
+                          {p.colors.map((c, i) => (
+                            <span
+                              key={i}
+                              className="w-3 h-3 rounded-full border border-white/30 inline-block"
+                              style={{ backgroundColor: c }}
+                              title={c}
+                            />
+                          ))}
+                        </span>
+                      )}
+                    </div>
+
+                    <p className={`hidden md:block text-xs mt-1.5 line-clamp-1 ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}>
+                      {p.description}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row items-stretch gap-2 shrink-0">
+                    <button
+                      onClick={() => openProductPage(p, 'details')}
+                      className="px-3 py-2 text-xs border border-[#b8860b]/30 text-[#d4a017] hover:bg-[#b8860b]/10 transition-colors uppercase font-semibold tracking-wider cursor-pointer text-center"
+                    >
+                      Quick View
+                    </button>
+                    <a
+                      href={asksPriceOnWhatsapp(p)
+                        ? askPriceWhatsappUrl(p.name, shareLink)
+                        : `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                            shareLink
+                              ? `${withCustomerName(`Hi! I want to order the ${p.name} (${p.price}).`)}\n${shareLink}`
+                              : withCustomerName(`Hi! I want to order the ${p.name} (${p.price}).`)
+                          )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-2 text-xs bg-[#b8860b] hover:bg-[#d4a017] text-white transition-colors uppercase font-semibold tracking-wider text-center shadow-sm"
+                    >
+                      {asksPriceOnWhatsapp(p) ? 'Ask Price' : 'WhatsApp Order'}
+                    </a>
+                  </div>
+                </div>
+              )
+            })}
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
