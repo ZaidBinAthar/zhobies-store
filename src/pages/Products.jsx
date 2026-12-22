@@ -9,7 +9,7 @@ import {
   MessageCircle,
 } from 'lucide-react'
 import { useTheme } from '../hooks/useTheme'
-import { fetchProducts, getLocalProducts, getCachedProductsAsync } from '../utils/productsStore'
+import { fetchProducts, getLocalProducts, getCachedProductsAsync, getStockLabel } from '../utils/productsStore'
 import ProductImage from '../components/ProductImage'
 import { getReviewsSummary } from '../utils/reviewsStore'
 import { askPriceWhatsappUrl, asksPriceOnWhatsapp, productShareUrl, withCustomerName } from '../utils/productPrice'
@@ -415,6 +415,7 @@ export default function Products() {
             {displayProducts.map((p, idx) => {
               const revSummary = getReviewsSummary(p.id)
               const shareLink = productShareUrl(p)
+              const stockInfo = getStockLabel(p)
               return (
                 <div
                   key={p.id}
@@ -449,12 +450,18 @@ export default function Products() {
                         )}
                         <span
                           className={`px-2.5 py-0.5 text-[9px] uppercase tracking-wider font-semibold border ${
-                            p.inStock !== false
-                              ? 'bg-green-950/80 text-green-300 border-green-700/60'
-                              : 'bg-red-950/80 text-red-300 border-red-700/60'
+                            stockInfo
+                              ? stockInfo.tone === 'ok'
+                                ? 'bg-green-950/80 text-green-300 border-green-700/60'
+                                : stockInfo.tone === 'low'
+                                  ? 'bg-amber-950/80 text-amber-300 border-amber-700/60'
+                                  : 'bg-red-950/80 text-red-300 border-red-700/60'
+                              : p.inStock !== false
+                                ? 'bg-green-950/80 text-green-300 border-green-700/60'
+                                : 'bg-red-950/80 text-red-300 border-red-700/60'
                           }`}
                         >
-                          {p.inStock !== false ? 'In Stock' : 'Made to Order'}
+                          {stockInfo ? stockInfo.label : p.inStock !== false ? 'In Stock' : 'Made to Order'}
                         </span>
                       </div>
 

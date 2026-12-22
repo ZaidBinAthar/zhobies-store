@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Check, MessageCircle, Package, Star } from 'lucide-react'
 import { useTheme } from '../hooks/useTheme'
-import { fetchProducts, getLocalProducts } from '../utils/productsStore'
+import { fetchProducts, getLocalProducts, getStockLabel } from '../utils/productsStore'
 import ProductImage from '../components/ProductImage'
 import { getReviewsSummary } from '../utils/reviewsStore'
 import PageHeader from '../components/PageHeader'
@@ -111,6 +111,11 @@ export default function ProductDetails() {
   }
 
   const hidePrice = asksPriceOnWhatsapp(product)
+  const stockInfo = getStockLabel(product)
+  const stockLabel = stockInfo ? stockInfo.label : (product.inStock === false ? 'Made to order' : 'In stock')
+  const stockColor = stockInfo
+    ? (stockInfo.tone === 'ok' ? 'text-emerald-500' : stockInfo.tone === 'low' ? 'text-amber-500' : 'text-red-500')
+    : (product.inStock === false ? 'text-amber-500' : 'text-emerald-500')
   const productLink = productShareUrl(product)
   const orderMessage = withCustomerName(
     `Hi! I would like to order ${product.name} (Size: ${selectedSize}${selectedColor ? `, Color: ${selectedColor}` : ''}, ${product.price}).`
@@ -200,11 +205,9 @@ export default function ProductDetails() {
                 <span className="text-[10px] uppercase tracking-[0.2em] text-[#b8860b] font-semibold">
                   {product.category} Collection
                 </span>
-                <span className={`inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider ${
-                  product.inStock === false ? 'text-amber-500' : 'text-emerald-500'
-                }`}>
+                <span className={`inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-semibold ${stockColor}`}>
                   <Check size={12} />
-                  {product.inStock === false ? 'Made to order' : 'In stock'}
+                  {stockLabel}
                 </span>
               </div>
 

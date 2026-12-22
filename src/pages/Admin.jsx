@@ -244,6 +244,7 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
     description: '',
     rating: 5,
     reviews: 0,
+    stock: '',
     inStock: true,
   })
   const [saving, setSaving] = useState(false)
@@ -273,6 +274,7 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
         description: product.description || '',
         rating: product.rating || 5,
         reviews: product.reviews || 0,
+        stock: product.stock ?? '',
         inStock: product.inStock !== false,
       })
     } else {
@@ -289,6 +291,7 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
         description: '',
         rating: 5,
         reviews: 12,
+        stock: '',
         inStock: true,
       })
     }
@@ -448,7 +451,7 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-hidden">
-      <div className={`relative glass border border-[#b8860b]/30 w-full max-w-xl max-h-[92vh] sm:max-h-[88vh] shadow-2xl flex flex-col my-auto animate-in fade-in zoom-in-95 duration-200 ${
+      <div className={`relative border border-[#b8860b]/30 rounded-2xl overflow-hidden w-full max-w-xl max-h-[92vh] sm:max-h-[88vh] shadow-2xl flex flex-col my-auto animate-in fade-in zoom-in-95 duration-200 ${
         isDark ? 'bg-[#120f0c] text-neutral-200' : 'bg-white text-neutral-900'
       }`}>
 
@@ -541,7 +544,7 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
             </div>
 
             {/* Badge & Stock */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className={labelCls}>
                   Badge / Tag
@@ -553,6 +556,23 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
                   placeholder="Bestseller, New, Premium..."
                   className={inputCls}
                 />
+              </div>
+              <div>
+                <label className={labelCls}>
+                  Stock Quantity
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  inputMode="numeric"
+                  value={formData.stock}
+                  onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
+                  placeholder="e.g. 7 (empty = hide)"
+                  className={inputCls}
+                />
+                <p className={`text-[10px] mt-1 ${isDark ? 'text-neutral-500' : 'text-neutral-500'}`}>
+                  Shows customers &ldquo;7 left&rdquo;, &ldquo;last piece&rdquo; or &ldquo;sold out&rdquo;.
+                </p>
               </div>
               <div>
                 <label className={labelCls}>
@@ -732,7 +752,9 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
                 <button
                   type="button"
                   onClick={addColor}
-                  className="px-3 py-2 border border-[#b8860b]/40 text-[#d4a017] hover:bg-[#b8860b]/10 text-xs uppercase tracking-wider cursor-pointer"
+                  className={`px-3 py-2 border border-[#b8860b]/40 hover:bg-[#b8860b]/10 text-xs uppercase tracking-wider cursor-pointer ${
+                    isDark ? 'text-[#d4a017]' : 'text-[#8b6508]'
+                  }`}
                 >
                   Add Color
                 </button>
@@ -750,7 +772,7 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
                         ...prev,
                         colors: prev.colors.filter((_, colorIndex) => colorIndex !== index),
                       }))}
-                      className="w-8 h-8 rounded-full border-2 border-white/60 hover:border-red-400 cursor-pointer relative group"
+                      className={`w-8 h-8 rounded-full border-2 hover:border-red-400 cursor-pointer relative group ${isDark ? 'border-white/60' : 'border-neutral-300'}`}
                       style={{ backgroundColor: color }}
                       title={`Remove color ${color}`}
                       aria-label={`Remove color ${color}`}
@@ -770,7 +792,9 @@ function ProductModal({ product, isOpen, onClose, onSave }) {
                   type="button"
                   onClick={generateDescription}
                   disabled={!formData.name.trim()}
-                  className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-[#d4a017] hover:text-[#b8860b] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className={`flex items-center gap-1.5 text-[10px] uppercase tracking-wider hover:text-[#b8860b] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
+                    isDark ? 'text-[#d4a017]' : 'text-[#8b6508]'
+                  }`}
                 >
                   <Sparkles size={13} />
                   Generate Description

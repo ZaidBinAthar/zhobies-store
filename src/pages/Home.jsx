@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useTheme } from "../hooks/useTheme";
 import { useCompany } from "../hooks/useCompany";
-import { fetchProducts, getLocalProducts } from "../utils/productsStore";
+import { fetchProducts, getLocalProducts, getStockLabel } from "../utils/productsStore";
 import Hero from "../components/Hero";
 import ProductImage from "../components/ProductImage";
 import {
@@ -167,6 +167,7 @@ export default function Home() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {featuredProducts.map((product) => {
               const shareLink = productShareUrl(product)
+              const stockInfo = getStockLabel(product)
               const orderMessage = withCustomerName(
                 `Hi! I would like to order the ${product.name} (${product.price}).`
               )
@@ -186,11 +187,26 @@ export default function Home() {
                       alt={product.name}
                       className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                     />
-                    {product.badge && (
-                      <span className="absolute top-3 left-3 px-2.5 py-0.5 text-[9px] uppercase tracking-wider font-bold bg-[#b8860b] text-white">
-                        {product.badge}
-                      </span>
-                    )}
+                    <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+                      {product.badge && (
+                        <span className="px-2.5 py-0.5 text-[9px] uppercase tracking-wider font-bold bg-[#b8860b] text-white">
+                          {product.badge}
+                        </span>
+                      )}
+                      {stockInfo && (
+                        <span
+                          className={`self-start px-2.5 py-0.5 text-[9px] uppercase tracking-wider font-semibold border ${
+                            stockInfo.tone === "ok"
+                              ? "bg-green-950/80 text-green-300 border-green-700/60"
+                              : stockInfo.tone === "low"
+                                ? "bg-amber-950/80 text-amber-300 border-amber-700/60"
+                                : "bg-red-950/80 text-red-300 border-red-700/60"
+                          }`}
+                        >
+                          {stockInfo.label}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="p-5">

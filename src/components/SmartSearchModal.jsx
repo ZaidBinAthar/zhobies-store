@@ -13,7 +13,7 @@ import {
   Check
 } from 'lucide-react'
 import { useTheme } from '../hooks/useTheme'
-import { getLocalProducts } from '../utils/productsStore'
+import { getLocalProducts, getStockLabel } from '../utils/productsStore'
 import { asksPriceOnWhatsapp } from '../utils/productPrice'
 
 const RECENT_SEARCHES_KEY = 'binafzal_recent_searches_v1'
@@ -315,6 +315,7 @@ export default function SmartSearchModal({ isOpen, onClose, onSelectProduct }) {
 
               {searchResults.map((product, idx) => {
                 const isSelected = idx === selectedIndex
+                const stockInfo = getStockLabel(product)
                 return (
                   <div
                     key={product.id}
@@ -366,8 +367,18 @@ export default function SmartSearchModal({ isOpen, onClose, onSelectProduct }) {
                       <div className="font-serif font-bold text-sm text-[#d4a017]">
                         {asksPriceOnWhatsapp(product) ? 'Ask on WhatsApp' : product.price}
                       </div>
-                      <span className="text-[10px] text-emerald-400 block mt-0.5">
-                        {product.inStock !== false ? 'In Stock' : 'Made to Order'}
+                      <span
+                        className={`text-[10px] block mt-0.5 ${
+                          stockInfo
+                            ? stockInfo.tone === 'ok'
+                              ? 'text-emerald-400'
+                              : stockInfo.tone === 'low'
+                                ? 'text-amber-400'
+                                : 'text-red-400'
+                            : 'text-emerald-400'
+                        }`}
+                      >
+                        {stockInfo ? stockInfo.label : (product.inStock !== false ? 'In Stock' : 'Made to Order')}
                       </span>
                     </div>
                   </div>

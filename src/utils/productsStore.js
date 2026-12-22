@@ -56,6 +56,28 @@ export const DEFAULT_PRODUCTS = [
   },
 ]
 
+// Normalizes a stock value coming from the admin form or the database.
+// Returns a non-negative integer, or null when stock tracking is disabled.
+export function normalizeStock(value) {
+  if (value === '' || value === null || value === undefined) return null
+  const num = Number(value)
+  if (!Number.isFinite(num) || num < 0) return null
+  return Math.floor(num)
+}
+
+// Turns a product's stock into a customer-friendly label.
+// Returns null when the product has no stock quantity set.
+//   qty <= 0  -> 'Sold out'
+//   qty === 1 -> 'Last piece'
+//   otherwise -> '<n> left'
+export function getStockLabel(product) {
+  const qty = normalizeStock(product?.stock)
+  if (qty === null) return null
+  if (qty <= 0) return { label: 'Sold out', tone: 'out' }
+  if (qty === 1) return { label: 'Last piece', tone: 'low' }
+  return { label: `${qty} left`, tone: qty <= 5 ? 'low' : 'ok' }
+}
+
 const STORAGE_KEY = 'binafzal_store_products_cache'
 const LEGACY_STORAGE_KEY = 'zohaibies_store_products_cache'
 const IDB_NAME = 'binafzal_store_db'
@@ -182,6 +204,7 @@ async function ensureNeonTable() {
     await sql.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS images TEXT[]')
     await sql.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS sizes TEXT[]')
     await sql.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS price_on_whatsapp BOOLEAN DEFAULT FALSE')
+    await sql.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS stock_quantity INT')
     tableChecked = true
   } catch (err) {
     console.warn('Could not verify Neon table structure:', err)
@@ -196,7 +219,7 @@ export async function fetchProducts() {
     try {
       await ensureNeonTable()
       const rows = await sql.query(
-        `SELECT id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, price_on_whatsapp, created_at FROM products ORDER BY id ASC`
+        `SELECT id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, price_on_whatsapp, stock_quantity, created_at FROM products ORDER BY id ASC`
       )
 
       if (Array.isArray(rows) && rows.length > 0) {
@@ -217,6 +240,7 @@ export async function fetchProducts() {
           description: r.description || '',
           inStock: r.in_stock !== false,
           priceOnWhatsapp: r.price_on_whatsapp === true,
+          stock: normalizeStock(r.stock_quantity),
           createdAt: r.created_at,
         }))
         saveLocalProducts(formatted)
@@ -250,14 +274,15 @@ export async function addProduct(productData) {
   const description = productData.description || ''
   const inStock = productData.inStock !== false
   const priceOnWhatsapp = productData.priceOnWhatsapp === true
+  const stock = normalizeStock(productData.stock)
   const storedPrice = priceOnWhatsapp ? '' : price
 
   try {
     const rows = await sql.query(
-      `INSERT INTO products (name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, price_on_whatsapp)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
-       RETURNING id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, price_on_whatsapp, created_at`,
-      [name, category, storedPrice, badge, colors, image, images, sizes, rating, reviews, description, inStock, priceOnWhatsapp]
+      `INSERT INTO products (name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, price_on_whatsapp, stock_quantity)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+       RETURNING id, name, category, price, badge, colors, image, images, sizes, rating, reviews, description, in_stock, price_on_whatsapp, stock_quantity, created_at`,
+      [name, category, storedPrice, badge, colors, image, images, sizes, rating, reviews, description, inStock, priceOnWhatsapp, stock]
     )
 
     if (rows && rows.length > 0) {
@@ -279,6 +304,7 @@ export async function addProduct(productData) {
         description: saved.description || '',
         inStock: saved.in_stock !== false,
         priceOnWhatsapp: saved.price_on_whatsapp === true,
+        stock: normalizeStock(saved.stock_quantity),
         createdAt: saved.created_at,
       }
       const localList = getLocalProducts().filter((p) => p.id !== newProduct.id)
@@ -317,12 +343,13 @@ export async function updateProduct(id, updatedFields) {
     const reviews = Number(merged.reviews) || 0
     const inStock = merged.inStock !== false
     const priceOnWhatsapp = merged.priceOnWhatsapp === true
+    const stock = normalizeStock(merged.stock)
     const storedPrice = priceOnWhatsapp ? '' : (merged.price || '')
 
     await sql.query(
       `UPDATE products
-       SET name = $1, category = $2, price = $3, badge = $4, colors = $5, image = $6, images = $7, sizes = $8, rating = $9, reviews = $10, description = $11, in_stock = $12, price_on_whatsapp = $13
-       WHERE id = $14`,
+       SET name = $1, category = $2, price = $3, badge = $4, colors = $5, image = $6, images = $7, sizes = $8, rating = $9, reviews = $10, description = $11, in_stock = $12, price_on_whatsapp = $13, stock_quantity = $14
+       WHERE id = $15`,
       [
         merged.name,
         merged.category,
@@ -337,12 +364,14 @@ export async function updateProduct(id, updatedFields) {
         merged.description || '',
         inStock,
         priceOnWhatsapp,
+        stock,
         id,
       ]
     )
 
     merged.price = storedPrice
     merged.priceOnWhatsapp = priceOnWhatsapp
+    merged.stock = stock
 
     const updated = currentList.map((p) => (p.id === id ? merged : p))
     saveLocalProducts(updated)
