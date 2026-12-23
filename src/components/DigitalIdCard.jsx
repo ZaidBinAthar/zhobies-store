@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import html2canvas from 'html2canvas-pro'
-import { RotateCw, Download, Phone, Mail, MapPin, Music2, ArrowRight } from 'lucide-react'
+import { RotateCw, Download, Phone, Mail, MapPin, Music2, ArrowRight, Globe } from 'lucide-react'
 import { useTheme } from '../hooks/useTheme'
 import { BUSINESS_CONTACT, BUSINESS_SOCIAL_LINKS } from '../utils/businessContact'
 import sirZohaibImg from '../public/Sir Zohaib.jpeg'
@@ -227,6 +227,17 @@ export default function DigitalIdCard({ className = '' }) {
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
+                <a
+                  href="https://zohaibafzal.vercel.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#b8860b]/30 bg-[#b8860b]/10 text-xs font-medium hover:bg-[#b8860b]/20 transition-colors ${
+                    isDark ? 'text-[#e8c547]' : 'text-[#8b6508]'
+                  }`}
+                >
+                  <Globe size={14} />
+                  Portfolio
+                </a>
                 {BUSINESS_SOCIAL_LINKS.map((social) => {
                   const Icon = socialIcons[social.label]
                   return (
