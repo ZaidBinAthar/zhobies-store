@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTheme } from '../hooks/useTheme'
 import { useCompany } from '../hooks/useCompany'
 import { API_CONFIG } from '../config/api'
 import { BUSINESS_CONTACT } from '../utils/businessContact'
+import { getCurrentUser } from '../utils/authService'
 import {
   MessageCircle,
   Mail,
@@ -58,18 +59,38 @@ export default function Contact() {
   const { company } = useCompany()
   const isDark = theme === 'dark'
 
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    garmentType: garmentOptions[0],
-    fabricPreference: '',
-    measurements: '',
-    message: ''
+  const [formData, setFormData] = useState(() => {
+    const user = getCurrentUser()
+    return {
+      name: user?.fullName || user?.username || '',
+      email: user?.email || '',
+      phone: user?.phone || '',
+      garmentType: garmentOptions[0],
+      fabricPreference: '',
+      measurements: '',
+      message: ''
+    }
   })
   const [status, setStatus] = useState('idle')
   const [errorMsg, setErrorMsg] = useState('')
   const [openFaq, setOpenFaq] = useState(0)
+
+  // Auto-fill contact details when a user signs in
+  useEffect(() => {
+    const syncUser = () => {
+      const user = getCurrentUser()
+      if (!user) return
+      setFormData((prev) => ({
+        ...prev,
+        name: prev.name || user.fullName || user.username || '',
+        email: prev.email || user.email || '',
+        phone: prev.phone || user.phone || ''
+      }))
+    }
+    syncUser()
+    window.addEventListener('auth_user_changed', syncUser)
+    return () => window.removeEventListener('auth_user_changed', syncUser)
+  }, [])
 
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }))
