@@ -17,6 +17,7 @@ import { useCompany } from "../hooks/useCompany";
 import { fetchProducts, getLocalProducts, getStockLabel } from "../utils/productsStore";
 import Hero from "../components/Hero";
 import ProductImage from "../components/ProductImage";
+import DigitalIdCard from "../components/DigitalIdCard";
 import {
   askPriceWhatsappUrl,
   asksPriceOnWhatsapp,
@@ -258,10 +259,10 @@ export default function Home() {
                   className={`p-5 pt-0 border-t ${isDark ? "border-[#b8860b]/10" : "border-[#b8860b]/15"} mt-3 flex items-center gap-2`}
                 >
                   <Link
-                    to="/products"
+                    to={`/products/${encodeURIComponent(String(product.id))}`}
                     className="flex-1 py-2.5 text-xs border border-[#b8860b]/30 text-[#d4a017] hover:bg-[#b8860b]/10 transition-colors uppercase font-semibold tracking-wider text-center"
                   >
-                    View Details
+                    Quick View
                   </Link>
                   <a
                     href={
@@ -295,40 +296,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── 4. Products Navigation CTA ── */}
-      <section className="py-14 md:py-20 relative">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <div className="inline-flex items-center gap-3 mb-3">
-            <div className="h-px w-8 bg-[#b8860b]" />
-            <span className="text-[#b8860b] text-xs tracking-[0.3em] uppercase font-semibold">
-              Our Catalog
-            </span>
-            <div className="h-px w-8 bg-[#b8860b]" />
-          </div>
-          <h2
-            className={`font-serif text-3xl sm:text-4xl font-bold mb-4 ${isDark ? "text-white" : "text-neutral-900"}`}
-          >
-            Explore Our <span className="gradient-text">Products</span>
-          </h2>
-          <p
-            className={`text-sm max-w-xl mx-auto mb-8 ${isDark ? "text-neutral-400" : "text-neutral-600"}`}
-          >
-            Browse our full selection of bespoke formal, traditional, and casual
-            garments crafted for distinction.
-          </p>
-          <Link
-            to="/products"
-            className="inline-flex items-center gap-2.5 px-8 py-4 bg-gradient-to-r from-[#b8860b] to-[#d4a017] text-white text-xs font-bold uppercase tracking-[0.2em] hover:shadow-lg hover:shadow-[#b8860b]/25 transition-all duration-300 group"
-          >
-            <ShoppingBag size={16} />
-            <span>Show Products</span>
-            <ArrowRight
-              size={16}
-              className="transition-transform group-hover:translate-x-1"
-            />
-          </Link>
-        </div>
-      </section>
+      {/* ── Digital Identity Card ── */}
+      <DigitalIdCard className="px-6 py-16" />
     </div>
   );
 }
