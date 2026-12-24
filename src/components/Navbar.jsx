@@ -189,18 +189,15 @@ export default function Navbar() {
             {/* Smart Search Trigger Button */}
             <button
               onClick={() => setSearchModalOpen(true)}
-              className={`flex items-center gap-2.5 px-3 py-1.5 text-xs border border-[#b8860b]/30 hover:border-[#d4a017] transition-all cursor-pointer ${
+              className={`flex items-center justify-center p-2 rounded-full text-xs border border-[#b8860b]/30 hover:border-[#d4a017] transition-all cursor-pointer ${
                 isDark
                   ? 'bg-[#120f0c] text-neutral-300 hover:text-white'
                   : 'bg-white text-neutral-700 hover:text-black shadow-sm'
               }`}
               title="Smart Search (Ctrl+K)"
+              aria-label="Search atelier"
             >
               <Search size={14} className="text-[#d4a017]" />
-              <span className="hidden lg:inline text-[11px] tracking-wide">Search atelier...</span>
-              <kbd className="hidden lg:inline-block px-1.5 py-0.5 border border-neutral-700/60 bg-black/20 text-[9px] text-neutral-400 font-mono">
-                ⌘K
-              </kbd>
             </button>
 
             {/* Sign In Entry (only shown when signed out) */}

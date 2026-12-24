@@ -278,7 +278,7 @@ export default function Products() {
                         setSearchParams({ category: cat })
                       }
                     }}
-                    className={`px-4 py-2 text-xs uppercase tracking-wider font-semibold transition-all cursor-pointer ${
+                    className={`px-4 py-2 text-xs uppercase tracking-wider font-semibold transition-all cursor-pointer rounded-full ${
                       isSelected
                         ? 'bg-[#b8860b] text-white shadow-md shadow-[#b8860b]/20 border border-[#b8860b]'
                         : isDark
@@ -324,7 +324,7 @@ export default function Products() {
               </label>
 
               {/* View Mode Toggle (icons only) */}
-              <div className={`flex items-center border ${isDark ? 'border-[#b8860b]/20' : 'border-[#b8860b]/30 bg-white'}`}>
+              <div className={`flex items-center border rounded-full overflow-hidden ${isDark ? 'border-[#b8860b]/20' : 'border-[#b8860b]/30 bg-white'}`}>
                 <button
                   onClick={() => setViewMode('grid')}
                   title="Card view"
@@ -364,7 +364,7 @@ export default function Products() {
               <button
                 key={chip.label}
                 onClick={() => handleChipClick(chip)}
-                className={`px-3 py-1 text-[11px] border transition-colors shrink-0 cursor-pointer ${
+                className={`px-3 py-1 text-[11px] border rounded-full transition-colors shrink-0 cursor-pointer ${
                   (chip.category && activeCategory.toLowerCase() === chip.category.toLowerCase() && !searchTerm) ||
                   (chip.query && searchTerm.toLowerCase() === chip.query.toLowerCase())
                     ? 'border-[#b8860b] bg-[#b8860b]/20 text-[#d4a017] font-semibold'
@@ -453,7 +453,7 @@ export default function Products() {
               return (
                 <div
                   key={p.id}
-                  className={`group border transition-all duration-300 flex items-center gap-4 p-3 ${
+                  className={`group border rounded-xl transition-all duration-300 flex items-center gap-4 p-3 ${
                     isDark
                       ? 'border-[#b8860b]/20 bg-[#120f0c] hover:border-[#b8860b]/60 shadow-xl'
                       : 'border-[#b8860b]/20 bg-white hover:border-[#b8860b]/60 shadow-md'
@@ -463,7 +463,7 @@ export default function Products() {
                     type="button"
                     onClick={() => openProductPage(p, 'details')}
                     aria-label={`View details for ${p.name}`}
-                    className={`relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 overflow-hidden cursor-pointer ${
+                    className={`relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 overflow-hidden rounded-lg cursor-pointer ${
                       isDark ? 'bg-neutral-950' : 'bg-neutral-100'
                     }`}
                   >
@@ -546,15 +546,12 @@ export default function Products() {
                       )}
                     </div>
 
-                    <p className={`hidden md:block text-xs mt-1.5 line-clamp-1 ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}>
-                      {p.description}
-                    </p>
                   </div>
 
                   <div className="flex flex-col sm:flex-row items-stretch gap-2 shrink-0">
                     <button
                       onClick={() => openProductPage(p, 'details')}
-                      className="px-3 py-2 text-xs border border-[#b8860b]/30 text-[#d4a017] hover:bg-[#b8860b]/10 transition-colors uppercase font-semibold tracking-wider cursor-pointer text-center"
+                      className="px-3 py-2 text-xs border border-[#b8860b]/30 text-[#d4a017] hover:bg-[#b8860b]/10 transition-colors uppercase font-semibold tracking-wider cursor-pointer text-center rounded-full"
                     >
                       Quick View
                     </button>
@@ -568,7 +565,7 @@ export default function Products() {
                           )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-2 text-xs bg-[#b8860b] hover:bg-[#d4a017] text-white transition-colors uppercase font-semibold tracking-wider text-center shadow-sm"
+                      className="px-3 py-2 text-xs bg-[#b8860b] hover:bg-[#d4a017] text-white transition-colors uppercase font-semibold tracking-wider text-center shadow-sm rounded-full"
                     >
                       {asksPriceOnWhatsapp(p) ? 'Ask Price' : 'WhatsApp Order'}
                     </a>
@@ -586,7 +583,7 @@ export default function Products() {
               return (
                 <div
                   key={p.id}
-                  className={`group border transition-all duration-300 flex flex-col justify-between ${
+                  className={`group border rounded-xl overflow-hidden transition-all duration-300 flex flex-col justify-between ${
                     isDark
                       ? 'border-[#b8860b]/20 bg-[#120f0c] hover:border-[#b8860b]/60 shadow-xl'
                       : 'border-[#b8860b]/20 bg-white hover:border-[#b8860b]/60 shadow-md'
@@ -695,13 +692,6 @@ export default function Products() {
                         </div>
                       )}
 
-                      <p
-                        className={`text-xs mt-3 line-clamp-2 leading-relaxed ${
-                          isDark ? 'text-neutral-400' : 'text-neutral-600'
-                        }`}
-                      >
-                        {p.description}
-                      </p>
                     </div>
                   </div>
 
@@ -713,7 +703,7 @@ export default function Products() {
                   >
                     <button
                       onClick={() => openProductPage(p, 'details')}
-                      className="flex-1 py-2.5 text-xs border border-[#b8860b]/30 text-[#d4a017] hover:bg-[#b8860b]/10 transition-colors uppercase font-semibold tracking-wider cursor-pointer"
+                      className="flex-1 py-2.5 text-xs border border-[#b8860b]/30 text-[#d4a017] hover:bg-[#b8860b]/10 transition-colors uppercase font-semibold tracking-wider cursor-pointer rounded-full"
                     >
                       Quick View
                     </button>
@@ -727,7 +717,7 @@ export default function Products() {
                           )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 py-2.5 text-xs bg-[#b8860b] hover:bg-[#d4a017] text-white transition-colors uppercase font-semibold tracking-wider text-center shadow-sm"
+                      className="flex-1 py-2.5 text-xs bg-[#b8860b] hover:bg-[#d4a017] text-white transition-colors uppercase font-semibold tracking-wider text-center shadow-sm rounded-full"
                     >
                       {asksPriceOnWhatsapp(p) ? 'Ask Price' : 'WhatsApp Order'}
                     </a>
