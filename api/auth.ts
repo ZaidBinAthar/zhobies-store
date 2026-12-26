@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import authHandler from "../functions/auth";
+import authHandler from "../functions/auth.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Translate VercelRequest into a standard web Request

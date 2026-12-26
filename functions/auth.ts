@@ -1,4 +1,4 @@
-import sql, { initDatabase } from "./db";
+import sql, { initDatabase } from "./db.js";
 import crypto from "crypto";
 import { Resend } from "resend";
 import { OAuth2Client } from "google-auth-library";
