@@ -175,7 +175,7 @@ export default function Home() {
               return (
               <div
                 key={product.id}
-                className={`group border transition-all duration-300 flex flex-col justify-between ${
+                className={`group border rounded-2xl overflow-hidden transition-all duration-300 flex flex-col justify-between ${
                   isDark
                     ? "border-[#b8860b]/20 bg-[#14110d] hover:border-[#b8860b]/50 shadow-xl"
                     : "border-[#b8860b]/20 bg-white hover:border-[#b8860b]/50 shadow-md"
@@ -246,12 +246,6 @@ export default function Home() {
                         {product.price}
                       </div>
                     )}
-
-                    <p
-                      className={`text-xs mt-2 line-clamp-2 leading-relaxed ${isDark ? "text-neutral-400" : "text-neutral-600"}`}
-                    >
-                      {product.description}
-                    </p>
                   </div>
                 </div>
 
@@ -268,7 +262,7 @@ export default function Home() {
                     }
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full py-3 text-sm bg-[#b8860b] hover:bg-[#d4a017] text-white transition-colors uppercase font-semibold tracking-wider text-center"
+                    className="w-full py-3 text-sm bg-[#b8860b] hover:bg-[#d4a017] text-white transition-colors uppercase font-semibold tracking-wider text-center rounded-full"
                   >
                     {asksPriceOnWhatsapp(product) ? "Ask Price" : "Order Fast"}
                   </a>
