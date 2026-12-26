@@ -200,22 +200,6 @@ export default function Navbar() {
               <Search size={14} className="text-[#d4a017]" />
             </button>
 
-            {/* Sign In Entry (only shown when signed out) */}
-            {!user && (
-              <Link
-                to="/login"
-                className={`flex items-center gap-2 px-4 py-2 text-xs border transition-all rounded-full ${
-                  isDark
-                    ? 'border-[#b8860b]/30 text-neutral-300 hover:text-white hover:border-[#d4a017] hover:bg-[#b8860b]/10'
-                    : 'border-[#b8860b]/30 text-neutral-700 hover:text-black hover:border-[#d4a017] hover:bg-[#b8860b]/5'
-                }`}
-                id="nav-sign-in"
-              >
-                <User size={14} className="text-[#d4a017]" />
-                <span>Sign In</span>
-              </Link>
-            )}
-
             <button
               onClick={toggleTheme}
               className={`p-2.5 transition-all duration-200 border border-transparent hover:border-[#b8860b]/30 ${
@@ -237,6 +221,23 @@ export default function Navbar() {
               <ShoppingBag size={14} />
               <span>Shop Now</span>
             </Link>
+
+            {/* Sign In Entry (only shown when signed out) — rightmost, icon only */}
+            {!user && (
+              <Link
+                to="/login"
+                className={`flex items-center justify-center w-9 h-9 border transition-all rounded-full ${
+                  isDark
+                    ? 'border-[#b8860b]/30 text-neutral-300 hover:text-white hover:border-[#d4a017] hover:bg-[#b8860b]/10'
+                    : 'border-[#b8860b]/30 text-neutral-700 hover:text-black hover:border-[#d4a017] hover:bg-[#b8860b]/5'
+                }`}
+                id="nav-sign-in"
+                title="Sign In"
+                aria-label="Sign In"
+              >
+                <User size={16} className="text-[#d4a017]" />
+              </Link>
+            )}
 
             {/* Profile (only shown when signed in) — rightmost */}
             {user && (

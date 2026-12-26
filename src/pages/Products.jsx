@@ -549,12 +549,6 @@ export default function Products() {
                   </div>
 
                   <div className="flex flex-col sm:flex-row items-stretch gap-2 shrink-0">
-                    <button
-                      onClick={() => openProductPage(p, 'details')}
-                      className="px-3 py-2 text-xs border border-[#b8860b]/30 text-[#d4a017] hover:bg-[#b8860b]/10 transition-colors uppercase font-semibold tracking-wider cursor-pointer text-center rounded-full"
-                    >
-                      Quick View
-                    </button>
                     <a
                       href={asksPriceOnWhatsapp(p)
                         ? askPriceWhatsappUrl(p.name, shareLink)
@@ -565,7 +559,7 @@ export default function Products() {
                           )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-2 text-xs bg-[#b8860b] hover:bg-[#d4a017] text-white transition-colors uppercase font-semibold tracking-wider text-center shadow-sm rounded-full"
+                      className="px-5 py-3 text-sm bg-[#b8860b] hover:bg-[#d4a017] text-white transition-colors uppercase font-semibold tracking-wider text-center shadow-sm rounded-full"
                     >
                       {asksPriceOnWhatsapp(p) ? 'Ask Price' : 'WhatsApp Order'}
                     </a>
@@ -699,14 +693,8 @@ export default function Products() {
                   <div
                     className={`p-5 pt-0 border-t ${
                       isDark ? 'border-[#b8860b]/10' : 'border-[#b8860b]/15'
-                    } mt-3 flex items-center gap-2`}
+                    } mt-3 flex items-center`}
                   >
-                    <button
-                      onClick={() => openProductPage(p, 'details')}
-                      className="flex-1 py-2.5 text-xs border border-[#b8860b]/30 text-[#d4a017] hover:bg-[#b8860b]/10 transition-colors uppercase font-semibold tracking-wider cursor-pointer rounded-full"
-                    >
-                      Quick View
-                    </button>
                     <a
                       href={asksPriceOnWhatsapp(p)
                         ? askPriceWhatsappUrl(p.name, shareLink)
@@ -717,7 +705,7 @@ export default function Products() {
                           )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 py-2.5 text-xs bg-[#b8860b] hover:bg-[#d4a017] text-white transition-colors uppercase font-semibold tracking-wider text-center shadow-sm rounded-full"
+                      className="w-full py-3 text-sm bg-[#b8860b] hover:bg-[#d4a017] text-white transition-colors uppercase font-semibold tracking-wider text-center shadow-sm rounded-full"
                     >
                       {asksPriceOnWhatsapp(p) ? 'Ask Price' : 'WhatsApp Order'}
                     </a>

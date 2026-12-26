@@ -256,14 +256,8 @@ export default function Home() {
                 </div>
 
                 <div
-                  className={`p-5 pt-0 border-t ${isDark ? "border-[#b8860b]/10" : "border-[#b8860b]/15"} mt-3 flex items-center gap-2`}
+                  className={`p-5 pt-0 border-t ${isDark ? "border-[#b8860b]/10" : "border-[#b8860b]/15"} mt-3 flex items-center`}
                 >
-                  <Link
-                    to={`/products/${encodeURIComponent(String(product.id))}`}
-                    className="flex-1 py-2.5 text-xs border border-[#b8860b]/30 text-[#d4a017] hover:bg-[#b8860b]/10 transition-colors uppercase font-semibold tracking-wider text-center"
-                  >
-                    Quick View
-                  </Link>
                   <a
                     href={
                       asksPriceOnWhatsapp(product)
@@ -274,7 +268,7 @@ export default function Home() {
                     }
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 py-2.5 text-xs bg-[#b8860b] hover:bg-[#d4a017] text-white transition-colors uppercase font-semibold tracking-wider text-center"
+                    className="w-full py-3 text-sm bg-[#b8860b] hover:bg-[#d4a017] text-white transition-colors uppercase font-semibold tracking-wider text-center"
                   >
                     {asksPriceOnWhatsapp(product) ? "Ask Price" : "Order Fast"}
                   </a>
