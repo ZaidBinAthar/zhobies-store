@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Heart, Mail, MessageCircle, MapPin, Lock, Music2 } from 'lucide-react'
+import { Heart, Mail, MessageCircle, MapPin, Lock, Music2, Code2, X, Globe } from 'lucide-react'
 import { useTheme } from '../hooks/useTheme'
 import { useCompany } from '../hooks/useCompany'
 import { BUSINESS_CONTACT, BUSINESS_SOCIAL_LINKS } from '../utils/businessContact'
@@ -34,6 +35,7 @@ export default function Footer() {
   const { theme } = useTheme()
   const { company } = useCompany()
   const isDark = theme === 'dark'
+  const [devModalOpen, setDevModalOpen] = useState(false)
 
   const companyName = company?.name || 'BinAfzal Wears'
   const logoLetter = companyName.trim().charAt(0).toUpperCase() || 'B'
@@ -166,21 +168,99 @@ export default function Footer() {
             </Link>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
-            <span className={isDark ? 'text-neutral-400' : 'text-neutral-600'}>
-              Engineered by <strong className="text-[#d4a017] font-semibold">Zaid Bin Athar</strong>
-            </span>
-            <span className="text-neutral-500">·</span>
-            <a
-              href="https://wa.me/923256232379"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#b8860b] hover:text-[#d4a017] hover:underline transition-colors"
+            <button
+              type="button"
+              onClick={() => setDevModalOpen(true)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all cursor-pointer ${
+                isDark
+                  ? 'border-[#b8860b]/30 text-[#d4a017] hover:bg-[#b8860b]/15 hover:border-[#d4a017]'
+                  : 'border-[#b8860b]/40 text-[#8b6508] hover:bg-[#b8860b]/10 hover:border-[#b8860b]'
+              }`}
             >
-              +92 3256232379
-            </a>
+              <Code2 size={13} />
+              <span>Contact Developer</span>
+            </button>
           </div>
         </div>
       </div>
+
+      {/* Developer Info Modal */}
+      {devModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+          onClick={() => setDevModalOpen(false)}
+        >
+          <div
+            className={`relative w-full max-w-sm p-6 border rounded-2xl shadow-2xl transition-all ${
+              isDark
+                ? 'bg-[#120f0c] border-[#b8860b]/30 text-neutral-200'
+                : 'bg-white border-[#b8860b]/30 text-neutral-800'
+            }`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setDevModalOpen(false)}
+              className={`absolute top-4 right-4 p-1.5 rounded-full transition-colors cursor-pointer ${
+                isDark ? 'text-neutral-400 hover:text-white hover:bg-white/10' : 'text-neutral-500 hover:text-black hover:bg-black/5'
+              }`}
+              aria-label="Close developer modal"
+            >
+              <X size={16} />
+            </button>
+
+            <div className="flex flex-col items-center text-center">
+              <img
+                src="/My Web Pic.jpg"
+                alt="Zaid Bin Athar"
+                className="w-24 h-24 rounded-full object-cover border-2 border-[#d4a017] shadow-lg mb-4"
+              />
+              <h3 className={`font-serif text-xl font-bold ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+                Zaid Bin Athar
+              </h3>
+              <p className="text-xs uppercase tracking-[0.2em] text-[#d4a017] mt-1 mb-5">
+                Full-Stack Developer
+              </p>
+
+              <div className="w-full space-y-2.5 text-sm">
+                <a
+                  href="https://zaidiprox.vercel.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl border transition-colors ${
+                    isDark
+                      ? 'border-[#b8860b]/30 bg-[#171410] hover:border-[#d4a017] text-neutral-200'
+                      : 'border-[#b8860b]/30 bg-[#faf8f5] hover:border-[#b8860b] text-neutral-800'
+                  }`}
+                >
+                  <Globe size={15} className="text-[#d4a017]" />
+                  <span>zaidiprox.vercel.app</span>
+                </a>
+                <a
+                  href="mailto:zaidiprox@gmail.com"
+                  className={`flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl border transition-colors ${
+                    isDark
+                      ? 'border-[#b8860b]/30 bg-[#171410] hover:border-[#d4a017] text-neutral-200'
+                      : 'border-[#b8860b]/30 bg-[#faf8f5] hover:border-[#b8860b] text-neutral-800'
+                  }`}
+                >
+                  <Mail size={15} className="text-[#d4a017]" />
+                  <span>zaidiprox@gmail.com</span>
+                </a>
+                <a
+                  href="https://wa.me/923256232379"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-[#b8860b] hover:bg-[#d4a017] text-white font-semibold transition-colors"
+                >
+                  <MessageCircle size={15} />
+                  <span>+92 3256232379</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </footer>
   )
 }
