@@ -188,16 +188,16 @@ export default function Products() {
 
   return (
     <div className="min-h-screen">
-      <div className="max-w-7xl mx-auto px-6 pt-32 pb-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32 pb-12 sm:pb-16">
         {/* ── Smart Search & Filter Control Bar ── */}
         <div
-          className={`p-6 border mb-8 transition-colors ${
+          className={`p-4 sm:p-6 border mb-6 sm:mb-8 transition-colors ${
             isDark ? 'border-[#b8860b]/20 bg-[#120f0c]' : 'border-[#b8860b]/20 bg-white shadow-sm'
           }`}
         >
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 lg:gap-6">
             {/* Smart Search Input with Live Autocomplete Dropdown */}
-            <div ref={searchContainerRef} className="relative flex-1 max-w-md">
+            <div ref={searchContainerRef} className="relative flex-1 w-full lg:max-w-md">
               <Search size={16} className="absolute left-3.5 top-3.5 text-[#b8860b]" />
               <input
                 type="text"
@@ -264,7 +264,7 @@ export default function Products() {
             </div>
 
             {/* Category Pills */}
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               {categories.map((cat) => {
                 const isSelected = activeCategory.toLowerCase() === cat.toLowerCase()
                 return (
@@ -278,7 +278,7 @@ export default function Products() {
                         setSearchParams({ category: cat })
                       }
                     }}
-                    className={`px-4 py-2 text-xs uppercase tracking-wider font-semibold transition-all cursor-pointer rounded-full ${
+                    className={`px-3 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs uppercase tracking-wider font-semibold transition-all cursor-pointer rounded-full ${
                       isSelected
                         ? 'bg-[#b8860b] text-white shadow-md shadow-[#b8860b]/20 border border-[#b8860b]'
                         : isDark
@@ -293,13 +293,13 @@ export default function Products() {
             </div>
 
             {/* Sort & Availability Controls */}
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2">
-                <span className="text-xs uppercase tracking-wider text-neutral-500 text-[10px]">Sort:</span>
+            <div className="flex flex-wrap items-center justify-between sm:justify-start gap-3 sm:gap-4">
+              <div className="flex items-center gap-2 flex-1 sm:flex-initial min-w-[160px]">
+                <span className="uppercase tracking-wider text-neutral-500 text-[10px] shrink-0">Sort:</span>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className={`px-3 py-2 text-xs border focus:outline-none cursor-pointer ${
+                  className={`w-full sm:w-auto px-3 py-2 text-xs border focus:outline-none cursor-pointer ${
                     isDark
                       ? 'bg-[#171410] border-[#b8860b]/20 text-white'
                       : 'bg-[#faf8f5] border-[#b8860b]/30 text-neutral-900'
@@ -313,7 +313,7 @@ export default function Products() {
               </div>
 
               {/* In-Stock Toggle */}
-              <label className="flex items-center gap-2 text-xs cursor-pointer select-none">
+              <label className="flex items-center gap-2 text-xs cursor-pointer select-none whitespace-nowrap shrink-0">
                 <input
                   type="checkbox"
                   checked={inStockOnly}
@@ -324,7 +324,7 @@ export default function Products() {
               </label>
 
               {/* View Mode Toggle (icons only) */}
-              <div className={`flex items-center border rounded-full overflow-hidden ${isDark ? 'border-[#b8860b]/20' : 'border-[#b8860b]/30 bg-white'}`}>
+              <div className={`flex items-center border rounded-full overflow-hidden shrink-0 ${isDark ? 'border-[#b8860b]/20' : 'border-[#b8860b]/30 bg-white'}`}>
                 <button
                   onClick={() => setViewMode('grid')}
                   title="Card view"
@@ -380,7 +380,7 @@ export default function Products() {
 
           {/* Active Filters Pill Row */}
           {hasActiveFilters && (
-            <div className="mt-3 pt-3 border-t border-[#b8860b]/10 flex items-center justify-between text-xs">
+            <div className="mt-3 pt-3 border-t border-[#b8860b]/10 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-neutral-500 text-[11px]">Applied filters:</span>
                 {activeCategory !== 'All' && (
