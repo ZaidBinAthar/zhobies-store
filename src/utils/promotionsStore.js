@@ -1,200 +1,123 @@
-const STORAGE_KEY = 'binafzal_promotions_v1'
+const PROMOTIONS_ENDPOINT =
+  import.meta.env.VITE_NEON_FUNCTION_PROMOTIONS_URL || '/api/promotions'
 
-function readPromotions() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
+let cachedActivePromotions = null
+let lastFetchedAt = 0
+const CACHE_TTL_MS = 60 * 1000
+
+async function parseJsonSafe(res) {
+  const contentType = res.headers.get('content-type') || ''
+  if (!contentType.includes('application/json')) {
+    throw new Error('Promotions API is only available on Vercel or `vercel dev`.')
   }
-}
-
-function writePromotions(list) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(list))
-  window.dispatchEvent(new Event('promotionsUpdated'))
-}
-
-function computeStatus(promo) {
-  const now = Date.now()
-  const startsAt = promo.startsAt ? new Date(promo.startsAt).getTime() : now
-  const endsAt = promo.endsAt ? new Date(promo.endsAt).getTime() : now
-  const usageLimit =
-    promo.usageLimit !== null && promo.usageLimit !== undefined && promo.usageLimit !== ''
-      ? Number(promo.usageLimit)
-      : null
-  const usageCount = Number(promo.usageCount || 0)
-
-  if (promo.isActive === false) return 'paused'
-  if (usageLimit !== null && usageCount >= usageLimit) return 'exhausted'
-  if (now < startsAt) return 'scheduled'
-  if (now > endsAt) return 'expired'
-  return 'active'
-}
-
-function withStatus(promo) {
-  return {
-    ...promo,
-    status: computeStatus(promo),
-  }
+  return res.json()
 }
 
 export function invalidatePromotionsCache() {
+  cachedActivePromotions = null
+  lastFetchedAt = 0
   window.dispatchEvent(new Event('promotionsUpdated'))
 }
 
-export async function fetchActivePromotions() {
-  const all = readPromotions().map(withStatus)
-  return all.filter((p) => p.status === 'active')
+export async function fetchActivePromotions(force = false) {
+  const now = Date.now()
+  if (!force && cachedActivePromotions && now - lastFetchedAt < CACHE_TTL_MS) {
+    return cachedActivePromotions
+  }
+  try {
+    const res = await fetch(PROMOTIONS_ENDPOINT)
+    const contentType = res.headers.get('content-type') || ''
+    if (!res.ok || !contentType.includes('application/json')) {
+      return cachedActivePromotions || []
+    }
+    const json = await res.json()
+    if (json.success && Array.isArray(json.data)) {
+      cachedActivePromotions = json.data
+      lastFetchedAt = now
+      return cachedActivePromotions
+    }
+    return cachedActivePromotions || []
+  } catch {
+    return cachedActivePromotions || []
+  }
 }
 
 export async function fetchAdminPromotions() {
-  return readPromotions()
-    .map(withStatus)
-    .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+  const res = await fetch(`${PROMOTIONS_ENDPOINT}?mode=admin`)
+  const json = await parseJsonSafe(res)
+  if (!res.ok || !json.success) {
+    throw new Error(json.error || 'Failed to load promotions')
+  }
+  return json.data || []
 }
 
 export async function createPromotion(payload) {
-  const list = readPromotions()
-  const cleanCode = payload.couponCode ? String(payload.couponCode).trim().toUpperCase() : ''
-
-  if (cleanCode && list.some((p) => (p.couponCode || '').toUpperCase() === cleanCode)) {
-    throw new Error(`Coupon code "${cleanCode}" already exists.`)
+  const res = await fetch(PROMOTIONS_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  const json = await parseJsonSafe(res)
+  if (!res.ok || !json.success) {
+    throw new Error(json.error || 'Failed to create promotion')
   }
-
-  const nowIso = new Date().toISOString()
-  const newPromo = {
-    id: Date.now(),
-    title: String(payload.title || '').trim(),
-    description: String(payload.description || '').trim(),
-    promoType: payload.promoType || 'festival',
-    discountType: payload.discountType || 'percentage',
-    discountValue: Number(payload.discountValue || 0),
-    couponCode: cleanCode,
-    targetScope: payload.targetScope || 'all',
-    targetCategory: payload.targetCategory || '',
-    targetProductIds: Array.isArray(payload.targetProductIds)
-      ? payload.targetProductIds.map(Number).filter(Boolean)
-      : [],
-    minOrderAmount: Number(payload.minOrderAmount || 0),
-    maxDiscountAmount: payload.maxDiscountAmount ? Number(payload.maxDiscountAmount) : null,
-    usageLimit: payload.usageLimit ? Number(payload.usageLimit) : null,
-    usageCount: 0,
-    startsAt: payload.startsAt || nowIso,
-    endsAt: payload.endsAt,
-    isActive: payload.isActive !== false,
-    bannerText: String(payload.bannerText || '').trim(),
-    badgeText: String(payload.badgeText || '').trim(),
-    createdAt: nowIso,
-    updatedAt: nowIso,
-  }
-
-  writePromotions([newPromo, ...list])
-  return withStatus(newPromo)
+  invalidatePromotionsCache()
+  return json.data
 }
 
 export async function updatePromotion(payload) {
-  const list = readPromotions()
-  const id = Number(payload.id)
-  const idx = list.findIndex((p) => Number(p.id) === id)
-  if (idx === -1) throw new Error('Promotion not found')
-
-  const cleanCode =
-    payload.couponCode !== undefined
-      ? String(payload.couponCode || '').trim().toUpperCase()
-      : list[idx].couponCode || ''
-
-  if (
-    cleanCode &&
-    list.some((p) => Number(p.id) !== id && (p.couponCode || '').toUpperCase() === cleanCode)
-  ) {
-    throw new Error(`Coupon code "${cleanCode}" already exists.`)
+  const res = await fetch(PROMOTIONS_ENDPOINT, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  const json = await parseJsonSafe(res)
+  if (!res.ok || !json.success) {
+    throw new Error(json.error || 'Failed to update promotion')
   }
-
-  const updated = {
-    ...list[idx],
-    ...payload,
-    id,
-    couponCode: cleanCode,
-    updatedAt: new Date().toISOString(),
-  }
-
-  list[idx] = updated
-  writePromotions(list)
-  return withStatus(updated)
+  invalidatePromotionsCache()
+  return json.data
 }
 
 export async function deletePromotion(id) {
-  const list = readPromotions().filter((p) => Number(p.id) !== Number(id))
-  writePromotions(list)
+  const res = await fetch(`${PROMOTIONS_ENDPOINT}?id=${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  })
+  const json = await parseJsonSafe(res)
+  if (!res.ok || !json.success) {
+    throw new Error(json.error || 'Failed to delete promotion')
+  }
+  invalidatePromotionsCache()
   return true
 }
 
 export async function validateCouponOnServer({ code, subtotal, productId = null, category = '' }) {
-  const cleanCode = String(code || '').trim().toUpperCase()
-  if (!cleanCode) throw new Error('Please enter a coupon code.')
-
-  const list = readPromotions().map(withStatus)
-  const promo = list.find((p) => (p.couponCode || '').toUpperCase() === cleanCode)
-  if (!promo) throw new Error('Invalid coupon code.')
-
-  if (promo.status === 'paused') throw new Error('This promotion is currently paused.')
-  if (promo.status === 'scheduled') throw new Error('This promotion has not started yet.')
-  if (promo.status === 'expired') throw new Error('This coupon code has expired.')
-  if (promo.status === 'exhausted') throw new Error('This coupon code has reached its usage limit.')
-
-  const orderSubtotal = Number(subtotal || 0)
-  if (promo.minOrderAmount > 0 && orderSubtotal < promo.minOrderAmount) {
-    throw new Error(`Minimum order of ${formatPKR(promo.minOrderAmount)} required for this coupon.`)
+  const res = await fetch(`${PROMOTIONS_ENDPOINT}?action=apply`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'apply', code, subtotal, productId, category }),
+  })
+  const json = await parseJsonSafe(res)
+  if (!res.ok || !json.success) {
+    throw new Error(json.error || 'Invalid coupon code')
   }
-
-  if (
-    promo.targetScope === 'category' &&
-    category &&
-    promo.targetCategory.toLowerCase() !== String(category).toLowerCase()
-  ) {
-    throw new Error(`This coupon only applies to ${promo.targetCategory} items.`)
-  }
-
-  if (
-    promo.targetScope === 'product' &&
-    productId &&
-    !(promo.targetProductIds || []).includes(Number(productId))
-  ) {
-    throw new Error('This coupon does not apply to the selected product.')
-  }
-
-  let discountAmount = 0
-  if (promo.discountType === 'percentage') {
-    discountAmount = Math.round((orderSubtotal * Number(promo.discountValue || 0)) / 100)
-    if (promo.maxDiscountAmount !== null && promo.maxDiscountAmount !== undefined && discountAmount > promo.maxDiscountAmount) {
-      discountAmount = promo.maxDiscountAmount
-    }
-  } else {
-    discountAmount = Math.min(orderSubtotal, Math.round(Number(promo.discountValue || 0)))
-  }
-
-  return {
-    valid: true,
-    discountAmount,
-    finalTotal: Math.max(0, orderSubtotal - discountAmount),
-    promotion: promo,
-  }
+  return json.data
 }
 
 export async function redeemCouponOnServer(id) {
   if (!id) return null
-  const list = readPromotions()
-  const idx = list.findIndex((p) => Number(p.id) === Number(id))
-  if (idx === -1) return null
-  list[idx] = {
-    ...list[idx],
-    usageCount: Number(list[idx].usageCount || 0) + 1,
-    updatedAt: new Date().toISOString(),
+  try {
+    const res = await fetch(`${PROMOTIONS_ENDPOINT}?action=redeem`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'redeem', id }),
+    })
+    const json = await parseJsonSafe(res)
+    invalidatePromotionsCache()
+    return json.success ? json.data : null
+  } catch {
+    return null
   }
-  writePromotions(list)
-  return withStatus(list[idx])
 }
 
 export function parsePriceNumber(priceStr) {
