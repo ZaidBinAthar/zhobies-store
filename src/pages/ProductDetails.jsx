@@ -1,14 +1,23 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Check, MessageCircle, Package, Star } from 'lucide-react'
+import { ArrowLeft, Check, MessageCircle, Package, Star, Tag, X, Loader2 } from 'lucide-react'
 import { useTheme } from '../hooks/useTheme'
 import { fetchProducts, getLocalProducts, getStockLabel } from '../utils/productsStore'
 import ProductImage from '../components/ProductImage'
+import { CountdownTimer } from '../components/PromoBanner'
 import { getReviewsSummary } from '../utils/reviewsStore'
 import PageHeader from '../components/PageHeader'
 import ImageZoomViewer from '../components/ImageZoomViewer'
 import ProductReviews from '../components/ProductReviews'
 import { askPriceMessage, askPriceWhatsappUrl, asksPriceOnWhatsapp, productShareUrl, withCustomerName } from '../utils/productPrice'
+import {
+  fetchActivePromotions,
+  getBestProductDiscount,
+  validateCouponOnServer,
+  redeemCouponOnServer,
+  formatPKR,
+  parsePriceNumber,
+} from '../utils/promotionsStore'
 
 const WHATSAPP_NUMBER = '923247201988'
 const DEFAULT_SIZES = ['S', 'M', 'L', 'XL', 'XXL', 'Custom']
@@ -21,6 +30,15 @@ export default function ProductDetails() {
   const [products, setProducts] = useState(() => getLocalProducts())
   const [loading, setLoading] = useState(true)
   const [selection, setSelection] = useState({ productId: null })
+  const [activePromotions, setActivePromotions] = useState([])
+  const [couponInput, setCouponInput] = useState('')
+  const [appliedCoupon, setAppliedCoupon] = useState(null)
+  const [couponError, setCouponError] = useState('')
+  const [couponLoading, setCouponLoading] = useState(false)
+
+  useEffect(() => {
+    fetchActivePromotions().then(setActivePromotions)
+  }, [])
 
   useEffect(() => {
     let active = true

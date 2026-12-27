@@ -16,6 +16,7 @@ import { useTheme } from "../hooks/useTheme";
 import { useCompany } from "../hooks/useCompany";
 import { fetchProducts, getLocalProducts, getStockLabel } from "../utils/productsStore";
 import Hero from "../components/Hero";
+import PromoBanner from "../components/PromoBanner";
 import ProductImage from "../components/ProductImage";
 import DigitalIdCard from "../components/DigitalIdCard";
 import {
@@ -54,6 +55,7 @@ export default function Home() {
     <div className="overflow-hidden">
       {/* ── 1. Hero Grand Entryway ── */}
       <Hero />
+      <PromoBanner />
 
       {/* ── 2. Minimalist Trust Strip ── */}
       <section

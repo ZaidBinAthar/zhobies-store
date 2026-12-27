@@ -16,8 +16,9 @@ import {
   ShoppingBag, Package, CheckCircle, Clock,
   Shirt, ArrowLeft, Star, MapPin, Plus, Edit3, Trash2, X, Check, Image as ImageIcon, Upload,
   Settings, Building, Save, Sun, Moon, Sparkles,
-  Users, KeyRound, ShieldAlert, CheckCircle2, LayoutGrid, List
+  Users, KeyRound, ShieldAlert, CheckCircle2, LayoutGrid, List, Tag
 } from 'lucide-react'
+import AdminPromotions from '../components/AdminPromotions'
 import {
   fetchProducts,
   getLocalProducts,
@@ -1344,6 +1345,17 @@ export default function Admin() {
               User Controller ({usersList.length})
             </button>
           )}
+          <button
+            onClick={() => setActiveTab('promotions')}
+            className={`flex items-center gap-2.5 px-6 py-2.5 text-xs uppercase tracking-[0.2em] font-semibold transition-all cursor-pointer ${activeTab === 'promotions'
+                ? 'bg-[#b8860b] text-white shadow-lg shadow-[#b8860b]/20'
+                : `glass border border-[#b8860b]/20 ${isDark ? 'text-neutral-400 hover:text-[#d4a017]' : 'text-neutral-600 hover:text-[#b8860b] bg-white/70 shadow-xs'}`
+              }`}
+            id="tab-promotions"
+          >
+            <Tag size={15} />
+            Promotions
+          </button>
         </div>
 
         {/* ════════════════════ PRODUCTS MANAGEMENT TAB ════════════════════ */}
@@ -1631,6 +1643,10 @@ export default function Admin() {
         )}
 
         {/* ════════════════════ ORDER ENQUIRIES TAB ════════════════════ */}
+        {activeTab === 'promotions' && (
+          <AdminPromotions isDark={isDark} products={productsList} />
+        )}
+
         {activeTab === 'orders' && (
           <div>
             {/* Stats */}

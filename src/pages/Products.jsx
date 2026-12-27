@@ -13,8 +13,10 @@ import {
 import { useTheme } from '../hooks/useTheme'
 import { fetchProducts, getLocalProducts, getCachedProductsAsync, getStockLabel } from '../utils/productsStore'
 import ProductImage from '../components/ProductImage'
+import PromoBanner from '../components/PromoBanner'
 import { getReviewsSummary } from '../utils/reviewsStore'
 import { askPriceWhatsappUrl, asksPriceOnWhatsapp, productShareUrl, withCustomerName } from '../utils/productPrice'
+import { fetchActivePromotions, getBestProductDiscount, formatPKR } from '../utils/promotionsStore'
 
 const WHATSAPP_NUMBER = '923247201988'
 
@@ -34,6 +36,7 @@ export default function Products() {
   const isDark = theme === 'dark'
 
   const [products, setProducts] = useState(() => getLocalProducts())
+  const [activePromotions, setActivePromotions] = useState([])
   const [searchTerm, setSearchTerm] = useState(() => searchParams.get('search') || '')
   const [isSearchFocused, setIsSearchFocused] = useState(false)
   const [sortBy, setSortBy] = useState('featured') // 'featured', 'price-asc', 'price-desc', 'rating'
@@ -45,6 +48,10 @@ export default function Products() {
   const searchContainerRef = useRef(null)
 
   // Listen to searchParams updates from external routes (e.g. /products?search=...)
+  useEffect(() => {
+    fetchActivePromotions().then(setActivePromotions)
+  }, [])
+
   useEffect(() => {
     const urlSearch = searchParams.get('search')
     if (urlSearch !== null) {
@@ -189,6 +196,7 @@ export default function Products() {
   return (
     <div className="min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32 pb-12 sm:pb-16">
+        <PromoBanner className="mb-6 rounded-xl border" />
         {/* ── Smart Search & Filter Control Bar ── */}
         <div
           className={`p-4 sm:p-6 border mb-6 sm:mb-8 transition-colors ${
@@ -529,7 +537,24 @@ export default function Products() {
                           Ask price on WhatsApp
                         </a>
                       ) : (
-                        <span className="text-[#d4a017] font-semibold text-base font-mono">{p.price}</span>
+                        (() => {
+                          const disc = getBestProductDiscount(p, activePromotions)
+                          return disc.hasDiscount ? (
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-[#d4a017] font-semibold text-base font-mono">
+                                {formatPKR(disc.discountedPrice)}
+                              </span>
+                              <span className="text-neutral-500 line-through text-xs font-mono">
+                                {p.price}
+                              </span>
+                              <span className="px-2 py-0.5 rounded-full bg-red-500/15 border border-red-500/30 text-red-400 text-[10px] font-bold uppercase tracking-wider">
+                                {disc.discountLabel}
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-[#d4a017] font-semibold text-base font-mono">{p.price}</span>
+                          )
+                        })()
                       )}
                       <span className="text-[10px] uppercase tracking-wider text-neutral-500">{p.category}</span>
                       {Array.isArray(p.colors) && p.colors.length > 0 && (
@@ -666,9 +691,26 @@ export default function Products() {
                           Ask price on WhatsApp
                         </a>
                       ) : (
-                        <div className="text-[#d4a017] font-semibold text-lg mt-1.5 font-mono">
-                          {p.price}
-                        </div>
+                        (() => {
+                          const disc = getBestProductDiscount(p, activePromotions)
+                          return disc.hasDiscount ? (
+                            <div className="mt-1.5 flex items-center gap-2 flex-wrap">
+                              <span className="text-[#d4a017] font-semibold text-lg font-mono">
+                                {formatPKR(disc.discountedPrice)}
+                              </span>
+                              <span className="text-neutral-500 line-through text-xs font-mono">
+                                {p.price}
+                              </span>
+                              <span className="px-2 py-0.5 rounded-full bg-red-500/15 border border-red-500/30 text-red-400 text-[10px] font-bold uppercase tracking-wider">
+                                {disc.discountLabel}
+                              </span>
+                            </div>
+                          ) : (
+                            <div className="text-[#d4a017] font-semibold text-lg mt-1.5 font-mono">
+                              {p.price}
+                            </div>
+                          )
+                        })()
                       )}
 
                       {/* Color Swatches */}
