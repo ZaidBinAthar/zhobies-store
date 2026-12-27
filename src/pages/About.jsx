@@ -106,24 +106,24 @@ export default function About() {
             <iframe
               title="Millat Town, Faisalabad location map"
               src="https://maps.google.com/maps?q=Millat%20Town%2C%20Faisalabad&t=&z=13&ie=UTF8&iwloc=&output=embed"
-              className="w-full h-[420px] block"
+              className="w-full h-[280px] sm:h-[360px] md:h-[420px] block"
               style={{ border: 0 }}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               allowFullScreen
             />
-            <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 border-t ${
+            <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-4 border-t ${
               isDark ? 'border-[#b8860b]/20' : 'border-[#b8860b]/15'
             }`}>
               <span className={`text-sm flex items-center gap-2 ${isDark ? 'text-neutral-300' : 'text-neutral-700'}`}>
-                <MapPin size={16} className="text-[#d4a017]" />
+                <MapPin size={16} className="text-[#d4a017] shrink-0" />
                 {BUSINESS_CONTACT.address}
               </span>
               <a
                 href="https://www.google.com/maps/search/?api=1&query=Millat%20Town%2C%20Faisalabad"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#b8860b] text-white text-xs font-semibold hover:bg-[#d4a017] transition-colors"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#b8860b] text-white text-xs font-semibold hover:bg-[#d4a017] transition-colors"
               >
                 <MapPin size={14} />
                 Get Directions

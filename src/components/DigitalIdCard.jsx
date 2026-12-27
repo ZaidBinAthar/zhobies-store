@@ -88,7 +88,7 @@ export default function DigitalIdCard({ className = '' }) {
           {/* Front of the card */}
           <div
             ref={cardFrontRef}
-            className={`absolute inset-0 min-h-[420px] overflow-hidden rounded-[28px] border border-[#b8860b]/35 p-6 sm:p-9 shadow-2xl flex flex-col ${
+            className={`relative min-h-[420px] overflow-hidden rounded-[24px] sm:rounded-[28px] border border-[#b8860b]/35 p-5 sm:p-9 shadow-2xl flex flex-col ${
               isDark ? 'text-white' : 'text-neutral-900'
             }`}
             style={{
@@ -118,8 +118,8 @@ export default function DigitalIdCard({ className = '' }) {
               </span>
             </div>
 
-            <div className="flex-1 grid md:grid-cols-[170px_1fr] items-center gap-7 sm:gap-10 py-8">
-              <div className={`w-32 h-36 sm:w-36 sm:h-40 rounded-[26px] overflow-hidden border border-[#b8860b]/45 flex items-center justify-center shadow-[0_0_45px_rgba(184,134,11,0.18)] ${
+            <div className="flex-1 grid md:grid-cols-[170px_1fr] items-center gap-5 sm:gap-10 py-5 sm:py-8">
+              <div className={`w-24 h-28 sm:w-36 sm:h-40 rounded-[20px] sm:rounded-[26px] overflow-hidden border border-[#b8860b]/45 flex items-center justify-center shadow-[0_0_45px_rgba(184,134,11,0.18)] ${
                 isDark
                   ? 'bg-gradient-to-br from-[#b8860b]/30 via-[#171410] to-[#0d0b09]'
                   : 'bg-gradient-to-br from-[#b8860b]/20 via-white to-[#f7f1e4]'
@@ -136,7 +136,7 @@ export default function DigitalIdCard({ className = '' }) {
                 }`}>
                   Founder · BinAfzal Wears
                 </span>
-                <h3 className="font-sans text-4xl sm:text-5xl font-bold tracking-tight mt-2">
+                <h3 className="font-sans text-3xl sm:text-5xl font-bold tracking-tight mt-2">
                   Zohaib Afzal
                 </h3>
                 <p className={`text-sm sm:text-base mt-3 ${isDark ? 'text-neutral-300' : 'text-neutral-600'}`}>
@@ -172,7 +172,7 @@ export default function DigitalIdCard({ className = '' }) {
 
           {/* Back of the card */}
           <div
-            className={`absolute inset-0 min-h-[420px] overflow-hidden rounded-[28px] border border-[#b8860b]/35 p-6 sm:p-9 shadow-2xl flex flex-col ${
+            className={`absolute inset-0 min-h-[420px] overflow-y-auto md:overflow-hidden rounded-[24px] sm:rounded-[28px] border border-[#b8860b]/35 p-5 sm:p-9 shadow-2xl flex flex-col ${
               isDark ? 'text-white' : 'text-neutral-900'
             }`}
             style={{
