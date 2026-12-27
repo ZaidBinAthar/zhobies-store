@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   Scissors,
@@ -25,16 +25,30 @@ import {
   productShareUrl,
   withCustomerName,
 } from "../utils/productPrice";
+import {
+  fetchActivePromotions,
+  getBestProductDiscount,
+  formatPKR,
+} from "../utils/promotionsStore";
 
 const WHATSAPP_NUMBER = "923247201988";
 
 export default function Home() {
   const { theme } = useTheme();
+  const navigate = useNavigate();
   const { company } = useCompany();
   const isDark = theme === "dark";
   const [featuredProducts, setFeaturedProducts] = useState(() =>
     getLocalProducts(),
   );
+  const [activePromotions, setActivePromotions] = useState([]);
+
+  useEffect(() => {
+    const loadPromos = () => fetchActivePromotions().then(setActivePromotions);
+    loadPromos();
+    window.addEventListener("promotionsUpdated", loadPromos);
+    return () => window.removeEventListener("promotionsUpdated", loadPromos);
+  }, []);
 
   useEffect(() => {
     fetchProducts().then((data) => {
@@ -54,8 +68,8 @@ export default function Home() {
   return (
     <div className="overflow-hidden">
       {/* ── 1. Hero Grand Entryway ── */}
+      <PromoBanner className="mt-20" />
       <Hero />
-      <PromoBanner />
 
       {/* ── 2. Minimalist Trust Strip ── */}
       <section
@@ -171,13 +185,16 @@ export default function Home() {
             {featuredProducts.map((product) => {
               const shareLink = productShareUrl(product)
               const stockInfo = getStockLabel(product)
+              const disc = getBestProductDiscount(product, activePromotions)
+              const effectivePrice = disc.hasDiscount ? formatPKR(disc.discountedPrice) : product.price
               const orderMessage = withCustomerName(
-                `Hi! I would like to order the ${product.name} (${product.price}).`
+                `Hi! I would like to order the ${product.name} (${effectivePrice}).`
               )
               return (
               <div
                 key={product.id}
-                className={`group border rounded-2xl overflow-hidden transition-all duration-300 flex flex-col justify-between ${
+                onClick={() => navigate(`/products/${product.id}`)}
+                className={`group cursor-pointer border rounded-2xl overflow-hidden transition-all duration-300 flex flex-col justify-between ${
                   isDark
                     ? "border-[#b8860b]/20 bg-[#14110d] hover:border-[#b8860b]/50 shadow-xl"
                     : "border-[#b8860b]/20 bg-white hover:border-[#b8860b]/50 shadow-md"
@@ -238,11 +255,24 @@ export default function Home() {
                         href={askPriceWhatsappUrl(product.name, shareLink)}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
                         className="inline-flex items-center gap-1.5 text-[#25D366] font-semibold text-sm mt-2 hover:underline"
                       >
                         <MessageCircle size={14} />
                         Ask price on WhatsApp
                       </a>
+                    ) : disc.hasDiscount ? (
+                      <div className="mt-2 flex items-center gap-2 flex-wrap">
+                        <span className="text-[#d4a017] font-semibold text-base font-mono">
+                          {formatPKR(disc.discountedPrice)}
+                        </span>
+                        <span className="text-neutral-500 line-through text-xs font-mono">
+                          {product.price}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full bg-red-500/15 border border-red-500/30 text-red-400 text-[10px] font-bold uppercase tracking-wider">
+                          {disc.discountLabel}
+                        </span>
+                      </div>
                     ) : (
                       <div className="text-[#d4a017] font-semibold text-base mt-2 font-mono">
                         {product.price}
