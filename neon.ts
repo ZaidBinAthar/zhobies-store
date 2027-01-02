@@ -10,6 +10,7 @@ export default defineConfig({
       setupdb: { name: "setupdb", source: "./functions/setup-db.ts" },
       products: { name: "products", source: "./functions/products.ts" },
       company: { name: "company", source: "./functions/company.ts" },
+      promotions: { name: "promotions", source: "./functions/promotions.ts" },
       auth: { name: "auth", source: "./functions/auth.ts" },
     },
   },

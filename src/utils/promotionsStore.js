@@ -1,5 +1,6 @@
-const PROMOTIONS_ENDPOINT =
-  import.meta.env.VITE_NEON_FUNCTION_PROMOTIONS_URL || '/api/promotions'
+import { API_CONFIG } from '../config/api'
+
+const PROMOTIONS_ENDPOINT = API_CONFIG.promotions
 
 let cachedActivePromotions = null
 let lastFetchedAt = 0
