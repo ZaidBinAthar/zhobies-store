@@ -140,7 +140,7 @@ export default function SmartSearchModal({ isOpen, onClose, onSelectProduct }) {
       onSelectProduct(product)
       onClose()
     } else {
-      navigate(`/products?search=${encodeURIComponent(product.name)}`)
+      navigate(`/products/${product.id}`)
       onClose()
     }
   }

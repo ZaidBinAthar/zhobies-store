@@ -129,6 +129,8 @@ export default function ProductDetails() {
   }
 
   const hidePrice = asksPriceOnWhatsapp(product)
+  const priceDiscount = getBestProductDiscount(product, activePromotions)
+  const orderPrice = priceDiscount.hasDiscount ? formatPKR(priceDiscount.discountedPrice) : product.price
   const stockInfo = getStockLabel(product)
   const stockLabel = stockInfo ? stockInfo.label : (product.inStock === false ? 'Made to order' : 'In stock')
   const stockColor = stockInfo
@@ -136,7 +138,7 @@ export default function ProductDetails() {
     : (product.inStock === false ? 'text-amber-500' : 'text-emerald-500')
   const productLink = productShareUrl(product)
   const orderMessage = withCustomerName(
-    `Hi! I would like to order ${product.name} (Size: ${selectedSize}${selectedColor ? `, Color: ${selectedColor}` : ''}, ${product.price}).`
+    `Hi! I would like to order ${product.name} (Size: ${selectedSize}${selectedColor ? `, Color: ${selectedColor}` : ''}, ${orderPrice}).`
   )
   const whatsappText = hidePrice
     ? askPriceMessage(product.name, productLink)
@@ -244,6 +246,18 @@ export default function ProductDetails() {
                   <MessageCircle size={18} />
                   Ask price on WhatsApp
                 </a>
+              ) : priceDiscount.hasDiscount ? (
+                <div className="mt-3 flex items-center gap-2 flex-wrap">
+                  <span className="text-[#d4a017] font-semibold text-2xl font-mono">
+                    {formatPKR(priceDiscount.discountedPrice)}
+                  </span>
+                  <span className="text-neutral-500 line-through text-sm font-mono">
+                    {product.price}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-red-500/15 border border-red-500/30 text-red-400 text-[10px] font-bold uppercase tracking-wider">
+                    {priceDiscount.discountLabel}
+                  </span>
+                </div>
               ) : (
                 <div className="mt-3 text-2xl font-serif font-bold text-[#d4a017]">
                   {product.price}
