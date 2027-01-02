@@ -62,6 +62,16 @@ export default function ProductDetails() {
     () => products.find((item) => String(item.id) === productId),
     [products, productId]
   )
+  const relatedProducts = useMemo(() => {
+    if (!product?.category) return []
+    return products
+      .filter(
+        (item) =>
+          String(item.id) !== String(product.id) &&
+          String(item.category || '').toLowerCase() === product.category.toLowerCase()
+      )
+      .slice(0, 4)
+  }, [products, product])
 
   const activeTab = searchParams.get('tab') === 'reviews' ? 'reviews' : 'details'
   const images = Array.isArray(product?.images) && product.images.length > 0
@@ -362,6 +372,74 @@ export default function ProductDetails() {
             isDark ? 'border-[#b8860b]/20 bg-[#120f0c]' : 'border-[#b8860b]/20 bg-white shadow-sm'
           }`}>
             <ProductReviews productId={product.id} productName={product.name} />
+          </section>
+        )}
+
+        {relatedProducts.length > 0 && (
+          <section className="mt-14" aria-labelledby="related-products-heading">
+            <div className="mb-6">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-[#b8860b] font-semibold">
+                More from {product.category}
+              </p>
+              <h2
+                id="related-products-heading"
+                className={`mt-1 font-serif text-2xl sm:text-3xl font-bold ${
+                  isDark ? 'text-white' : 'text-neutral-900'
+                }`}
+              >
+                Related Products
+              </h2>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              {relatedProducts.map((relatedProduct) => {
+                const discount = getBestProductDiscount(relatedProduct, activePromotions)
+                return (
+                  <Link
+                    key={relatedProduct.id}
+                    to={`/products/${relatedProduct.id}`}
+                    className={`group overflow-hidden border transition-colors ${
+                      isDark
+                        ? 'border-[#b8860b]/20 bg-[#120f0c] hover:border-[#b8860b]/50'
+                        : 'border-[#b8860b]/20 bg-white hover:border-[#b8860b]/50'
+                    }`}
+                  >
+                    <div className="aspect-[4/3] overflow-hidden bg-neutral-900">
+                      <ProductImage
+                        src={relatedProduct.image || '/collection-formal.jpg'}
+                        alt={relatedProduct.name}
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="p-3 sm:p-4">
+                      <p className="text-[10px] uppercase tracking-wider text-neutral-500">
+                        {relatedProduct.category}
+                      </p>
+                      <h3 className={`mt-1 font-serif font-semibold text-sm line-clamp-2 group-hover:text-[#d4a017] ${
+                        isDark ? 'text-white' : 'text-neutral-900'
+                      }`}>
+                        {relatedProduct.name}
+                      </h3>
+                      {asksPriceOnWhatsapp(relatedProduct) ? (
+                        <p className="mt-2 text-xs font-semibold text-[#25D366]">Ask price on WhatsApp</p>
+                      ) : discount.hasDiscount ? (
+                        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <span className="text-sm font-semibold font-mono text-[#d4a017]">
+                            {formatPKR(discount.discountedPrice)}
+                          </span>
+                          <span className="text-[10px] font-mono text-neutral-500 line-through">
+                            {relatedProduct.price}
+                          </span>
+                        </div>
+                      ) : (
+                        <p className="mt-2 text-sm font-semibold font-mono text-[#d4a017]">
+                          {relatedProduct.price}
+                        </p>
+                      )}
+                    </div>
+                  </Link>
+                )
+              })}
+            </div>
           </section>
         )}
       </main>
